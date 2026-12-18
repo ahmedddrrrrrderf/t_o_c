@@ -1,0 +1,3311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theory of Computation Interactive Lab — Q1 to Q30 | University of Mosul</title>
+<style>
+  :root {
+    --bg: #070d1a;
+    --bg-card: #0f172a;
+    --bg-elev: #162036;
+    --bg-canvas: #091122;
+    --border: #23324d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --green-glow: #22c55e;
+    --red: #ff3b5c;
+    --amber: #f59e0b;
+    --purple: #a78bfa;
+    --edge: #4e668c;
+    --edge-drawn: #6482b0;
+    --node-fill: #101d35;
+    --node-stroke: #38bdf8;
+    --pill-bg: #0b1426;
+    --grid: rgba(56,189,248,0.06);
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-elev: #f8fafc;
+    --bg-canvas: #f8fbff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --green: #059669;
+    --green-glow: #10b981;
+    --red: #e11d48;
+    --amber: #d97706;
+    --purple: #7c3aed;
+    --edge: #94a3b8;
+    --edge-drawn: #475569;
+    --node-fill: #ffffff;
+    --node-stroke: #0f4c81;
+    --pill-bg: #ffffff;
+    --grid: rgba(15,76,129,0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .mono { font-family: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace; }
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 285px;
+    min-width: 285px;
+    background: var(--bg-card);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 40;
+    transition: transform .25s ease;
+  }
+  .brand {
+    padding: 16px 14px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-tag {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: .3px;
+  }
+  .brand h1 { font-size: 16px; margin-top: 4px; color: var(--text); }
+  .brand p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .sb-controls {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+  .sb-search {
+    flex: 1;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    outline: none;
+  }
+  .sb-search:focus { border-color: var(--accent); }
+  .sb-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .sb-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 10px 8px 4px;
+    text-transform: uppercase;
+  }
+  .sb-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: right;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    padding: 7px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-bottom: 2px;
+    transition: all .15s;
+  }
+  .sb-item:hover { background: var(--bg-elev); }
+  .sb-item.active {
+    background: rgba(16,185,129,0.14);
+    border-color: var(--green);
+    box-shadow: 0 0 12px rgba(16,185,129,0.2);
+  }
+  .sb-num {
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 6px;
+    min-width: 38px;
+    text-align: center;
+  }
+  .sb-item.active .sb-num {
+    background: var(--green);
+    color: #032116;
+    border-color: var(--green-glow);
+  }
+  .sb-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(15,23,42,0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  [data-theme="light"] .topbar { background: rgba(255,255,255,0.92); }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+  }
+  .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-green {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #022015;
+    border-color: #34d399;
+    box-shadow: 0 0 14px rgba(16,185,129,0.28);
+  }
+  .btn-green:hover { filter: brightness(1.08); border-color: #6ee7b7; }
+  .btn-red {
+    background: rgba(255,59,92,0.14);
+    border-color: rgba(255,59,92,0.5);
+    color: var(--red);
+  }
+  .btn-cyan {
+    background: rgba(56,189,248,0.14);
+    border-color: rgba(56,189,248,0.5);
+    color: var(--accent);
+  }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+  .menu-btn { display: none; }
+
+  .content { padding: 18px 20px 44px; max-width: 1460px; width: 100%; margin: 0 auto; }
+
+  /* Home Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f1d38 0%, #091326 60%, #0d2429 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 26px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  [data-theme="light"] .hero {
+    background: linear-gradient(135deg, #e0f2fe 0%, #ffffff 55%, #ecfdf5 100%);
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--green-glow);
+    background: rgba(16,185,129,0.13);
+    border: 1px solid rgba(16,185,129,0.4);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .hero h2 { font-size: 26px; line-height: 1.3; margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 14px; max-width: 780px; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .meta-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .meta-label { font-size: 11px; color: var(--muted); }
+  .meta-val { font-size: 13.5px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .cat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .cat-card h3 { font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+  .q-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .q-chip {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .q-chip:hover { border-color: var(--green); color: var(--green-glow); }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+  .pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.14);
+    color: var(--accent);
+    border: 1px solid rgba(56,189,248,0.35);
+  }
+  .pill-green { background: rgba(16,185,129,0.15); color: var(--green-glow); border-color: rgba(16,185,129,0.4); }
+  .q-en {
+    direction: ltr;
+    text-align: left;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--bg-elev);
+    border-left: 4px solid var(--accent);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .q-ar { font-size: 13px; color: var(--muted); }
+  .formal-box {
+    direction: ltr;
+    text-align: left;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+
+  /* Transition Table */
+  .tbl-wrap { overflow-x: auto; }
+  table.tr-table {
+    width: 100%;
+    border-collapse: collapse;
+    direction: ltr;
+    text-align: left;
+    font-size: 12.5px;
+  }
+  table.tr-table th {
+    background: var(--bg-elev);
+    color: var(--accent);
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+  }
+  table.tr-table td {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    font-family: Consolas, monospace;
+    transition: all .2s;
+  }
+  table.tr-table tr.active-row td {
+    background: rgba(16,185,129,0.18) !important;
+    color: var(--green-glow);
+    border-color: var(--green);
+    font-weight: 700;
+    box-shadow: inset 0 0 12px rgba(16,185,129,0.22);
+  }
+
+  /* Simulator Bar */
+  .sim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .sim-input {
+    direction: ltr;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-family: Consolas, monospace;
+    font-size: 13.5px;
+    width: 185px;
+  }
+  .sim-input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 2px rgba(16,185,129,0.25); }
+  .preset-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .speed-wrap { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); margin-right: auto; }
+  .speed-wrap input[type=range] { width: 90px; accent-color: var(--green); }
+
+  /* Practical Split View: ALWAYS LTR so Word & Steps stay cleanly on the LEFT, Diagram on the RIGHT */
+  .workspace {
+    display: grid;
+    grid-template-columns: 395px 1fr;
+    gap: 14px;
+    direction: ltr;
+    align-items: start;
+  }
+  .steps-panel {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 820px;
+  }
+  .panel-subhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .3px;
+  }
+
+  /* Word Split + Glowing Green */
+  .word-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .word-split-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    direction: rtl;
+  }
+  .word-cells {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+  }
+  .word-divider {
+    width: 3px;
+    height: 36px;
+    background: linear-gradient(180deg, transparent, var(--amber), transparent);
+    border-radius: 3px;
+    margin: 0 4px;
+    box-shadow: 0 0 8px var(--amber);
+  }
+  .half-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 7px;
+    border-radius: 9px;
+    border: 1px dashed var(--border);
+    position: relative;
+    transition: all .25s;
+  }
+  .half-wrap.half-active {
+    border-color: var(--green-glow);
+    background: rgba(16,185,129,0.1);
+    box-shadow: 0 0 16px rgba(16,185,129,0.35);
+  }
+  .cell {
+    width: 31px;
+    height: 34px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: Consolas, monospace;
+    font-weight: 800;
+    font-size: 14px;
+    position: relative;
+    transition: all .2s;
+  }
+  .cell.bound { color: var(--amber); border-style: dashed; background: rgba(245,158,11,0.08); }
+  .cell.marked { color: var(--purple); border-color: rgba(167,139,250,0.5); background: rgba(167,139,250,0.1); }
+  .cell.blank { color: var(--muted); opacity: .7; }
+  .cell.done { color: var(--green-glow); border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.08); }
+  .cell.active-cell {
+    background: rgba(16,185,129,0.28) !important;
+    border: 2px solid var(--green-glow) !important;
+    color: #ffffff !important;
+    transform: translateY(-2px) scale(1.08);
+    box-shadow: 0 0 16px rgba(34,197,94,0.85), inset 0 0 8px rgba(34,197,94,0.55);
+    z-index: 2;
+  }
+  [data-theme="light"] .cell.active-cell { color: #052e16 !important; }
+  .cell.active-cell::before {
+    content: "▼";
+    position: absolute;
+    top: -15px;
+    font-size: 10px;
+    color: var(--red);
+    text-shadow: 0 0 8px var(--red);
+    animation: bounce .7s infinite alternate;
+  }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(3px); } }
+
+  /* Extra Info (Interactive PDA Stack / Output / TM Rule pill) */
+  .aux-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  /* === Interactive Animated PDA Stack === */
+  .pda-stack-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+    direction: rtl;
+  }
+  .pda-stack-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .pda-op-badge {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--muted);
+    direction: ltr;
+  }
+  .pda-op-badge.op-push {
+    background: rgba(16,185,129,0.2);
+    border-color: var(--green-glow);
+    color: var(--green-glow);
+    box-shadow: 0 0 10px rgba(34,197,94,0.3);
+  }
+  .pda-op-badge.op-pop {
+    background: rgba(255,59,92,0.18);
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 0 10px rgba(255,59,92,0.3);
+  }
+  .pda-op-badge.op-noop {
+    background: rgba(245,158,11,0.18);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .pda-op-badge.op-accept {
+    background: rgba(16,185,129,0.26);
+    border-color: #34d399;
+    color: #34d399;
+    box-shadow: 0 0 12px rgba(52,211,153,0.45);
+  }
+
+  .pda-stack-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .pda-stack-bucket {
+    width: 176px;
+    min-height: 146px;
+    max-height: 215px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 3px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+    background: linear-gradient(180deg, rgba(9,17,34,0.35) 0%, rgba(15,23,42,0.95) 100%);
+    padding: 12px 10px 8px;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    box-shadow: inset 0 -10px 24px rgba(0,0,0,0.28);
+  }
+  [data-theme="light"] .pda-stack-bucket {
+    background: linear-gradient(180deg, rgba(241,245,249,0.5) 0%, #e2e8f0 100%);
+    box-shadow: inset 0 -8px 16px rgba(15,23,42,0.08);
+  }
+  .pda-stack-item {
+    width: 100%;
+    padding: 6px 8px;
+    text-align: center;
+    border-radius: 8px;
+    background: var(--bg-elev);
+    border: 2px solid var(--accent);
+    color: var(--text);
+    font-family: Consolas, monospace;
+    font-weight: 800;
+    font-size: 13.5px;
+    position: relative;
+    transition: transform .22s ease, border-color .22s ease, background .22s ease;
+    flex-shrink: 0;
+  }
+  .pda-stack-item.z0 {
+    background: rgba(167,139,250,0.16);
+    border-color: var(--purple);
+    color: var(--purple);
+  }
+  .pda-stack-item.top-item {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(56,189,248,0.35);
+  }
+  .pda-stack-item.top-item::after {
+    content: "TOP";
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 9px;
+    background: var(--accent);
+    color: #051324;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 900;
+    letter-spacing: .3px;
+  }
+  .pda-stack-item.anim-push {
+    animation: pdaPushDrop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    border-color: var(--green-glow) !important;
+    background: rgba(16,185,129,0.28) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 16px rgba(34,197,94,0.65);
+  }
+  [data-theme="light"] .pda-stack-item.anim-push { color: #052e16 !important; }
+  .pda-stack-item.anim-pop {
+    animation: pdaPopFly 0.48s ease-in forwards;
+    border-color: var(--red) !important;
+    background: rgba(255,59,92,0.28) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 14px rgba(255,59,92,0.55);
+    pointer-events: none;
+  }
+  [data-theme="light"] .pda-stack-item.anim-pop { color: #881337 !important; }
+  .pda-stack-item.anim-keep {
+    animation: pdaKeepPulse 0.46s ease;
+    border-color: var(--amber) !important;
+    background: rgba(245,158,11,0.22) !important;
+  }
+  .pda-stack-item.anim-accept {
+    border-color: #34d399 !important;
+    background: rgba(16,185,129,0.28) !important;
+    box-shadow: 0 0 18px rgba(52,211,153,0.7);
+  }
+
+  @keyframes pdaPushDrop {
+    0% { opacity: 0; transform: translateY(-48px) scale(0.84); }
+    70% { opacity: 1; transform: translateY(3px) scale(1.04); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes pdaPopFly {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-54px) scale(0.78); }
+  }
+  @keyframes pdaKeepPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  .pda-stack-footer {
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    direction: rtl;
+  }
+  .mini-op-tag {
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .mini-op-tag.op-push { background: rgba(16,185,129,0.2); color: var(--green-glow); border: 1px solid rgba(16,185,129,0.45); }
+  .mini-op-tag.op-pop { background: rgba(255,59,92,0.18); color: var(--red); border: 1px solid rgba(255,59,92,0.45); }
+  .mini-op-tag.op-noop { background: rgba(245,158,11,0.18); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); }
+  .mini-op-tag.op-accept { background: rgba(52,211,153,0.22); color: #34d399; border: 1px solid rgba(52,211,153,0.5); }
+
+  .out-strip {
+    display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center;
+    font-family: Consolas, monospace; font-weight: 700; font-size: 13px;
+  }
+  .out-ch {
+    padding: 2px 7px; border-radius: 5px; background: var(--bg-elev); border: 1px solid var(--border);
+  }
+  .out-ch.hit {
+    background: rgba(16,185,129,0.22); border-color: var(--green-glow); color: var(--green-glow);
+    box-shadow: 0 0 10px rgba(34,197,94,0.45);
+  }
+
+  /* Scrollable Steps List */
+  .steps-scroll {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 4px;
+    max-height: 430px;
+    scroll-behavior: smooth;
+  }
+  .phase-hdr {
+    background: rgba(56,189,248,0.12);
+    border: 1px solid rgba(56,189,248,0.35);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    margin-top: 6px;
+    direction: rtl;
+    text-align: right;
+  }
+  .phase-hdr.p2 { background: rgba(167,139,250,0.14); border-color: rgba(167,139,250,0.4); color: var(--purple); }
+  .phase-hdr.pt { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.4); color: var(--amber); }
+  .phase-hdr.pf { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.4); color: var(--green-glow); }
+
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-size: 11.5px;
+    transition: all .18s;
+  }
+  .step-row:hover { border-color: var(--accent); }
+  .step-row.done-step {
+    opacity: .72;
+    border-color: rgba(16,185,129,0.3);
+  }
+  .step-row.current-step {
+    opacity: 1 !important;
+    background: rgba(16,185,129,0.18) !important;
+    border: 1.5px solid var(--green-glow) !important;
+    box-shadow: 0 0 16px rgba(34,197,94,0.48), inset 0 0 10px rgba(34,197,94,0.18);
+    transform: translateX(3px);
+  }
+  .step-idx {
+    font-family: Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--muted);
+    background: var(--bg-elev);
+    padding: 2px 5px;
+    border-radius: 5px;
+    min-width: 24px;
+    text-align: center;
+  }
+  .step-row.current-step .step-idx {
+    background: var(--green-glow);
+    color: #022015;
+    box-shadow: 0 0 8px var(--green-glow);
+  }
+  .step-body { flex: 1; min-width: 0; }
+  .step-trans { font-family: Consolas, monospace; font-weight: 700; color: var(--text); font-size: 11.5px; }
+  .step-desc { font-size: 10.5px; color: var(--muted); margin-top: 2px; direction: rtl; text-align: right; }
+  .step-row.current-step .step-trans { color: var(--green-glow); }
+
+  /* Diagram Stage */
+  .diagram-panel {
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      var(--bg-canvas);
+    background-size: 26px 26px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 500px;
+  }
+  .diag-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .live-pill {
+    font-family: Consolas, monospace;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 7px;
+    background: rgba(255,59,92,0.16);
+    border: 1px solid var(--red);
+    color: var(--red);
+    box-shadow: 0 0 12px rgba(255,59,92,0.28);
+  }
+  .live-pill.idle {
+    background: var(--bg-elev); border-color: var(--border); color: var(--muted); box-shadow: none;
+  }
+  .live-pill.ok {
+    background: rgba(16,185,129,0.2); border-color: var(--green-glow); color: var(--green-glow);
+    box-shadow: 0 0 14px rgba(34,197,94,0.45);
+  }
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .svg-wrap {
+    width: 100%;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+  }
+  svg.stage { width: 100%; height: auto; max-height: 560px; display: block; }
+  .node-circle {
+    fill: var(--node-fill);
+    stroke: var(--node-stroke);
+    stroke-width: 2.5;
+    transition: stroke .22s, fill .22s, filter .22s;
+  }
+  .node-inner { fill: none; stroke: var(--node-stroke); stroke-width: 2; }
+  .node-group.src .node-circle {
+    stroke: var(--amber);
+    stroke-width: 3.2;
+    filter: drop-shadow(0 0 9px rgba(245,158,11,0.65));
+  }
+  .node-group.active .node-circle, .node-group.active .node-inner {
+    stroke: var(--green-glow);
+    stroke-width: 3.5;
+    fill: rgba(16,185,129,0.22);
+    filter: drop-shadow(0 0 14px rgba(34,197,94,0.9));
+  }
+  .node-group.accept-hit .node-circle, .node-group.accept-hit .node-inner {
+    stroke: #34d399;
+    fill: rgba(16,185,129,0.34);
+    filter: drop-shadow(0 0 22px rgba(52,211,153,1));
+  }
+  .node-group.reject-hit .node-circle {
+    stroke: var(--red);
+    fill: rgba(255,59,92,0.22);
+    filter: drop-shadow(0 0 16px rgba(255,59,92,0.85));
+  }
+  .node-text {
+    fill: var(--text);
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+  .edge-path {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 2.1;
+    transition: stroke .2s, opacity .2s;
+  }
+  .edge-path.drawn { stroke: var(--edge-drawn); }
+  .edge-path.active-edge { stroke: var(--red); stroke-width: 2.8; filter: drop-shadow(0 0 6px rgba(255,59,92,0.65)); }
+  .edge-lbl-bg { fill: var(--pill-bg); stroke: var(--border); stroke-width: 1; rx: 5; ry: 5; opacity: .94; }
+  .edge-lbl-bg.active-bg { stroke: var(--red); stroke-width: 1.5; filter: drop-shadow(0 0 6px rgba(255,59,92,0.45)); }
+  .edge-lbl-txt {
+    fill: var(--text);
+    font-family: Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .edge-lbl-txt.hit-rule { fill: var(--green-glow); font-weight: 900; }
+
+  .status-banner {
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    direction: rtl;
+  }
+  .status-banner.accept {
+    background: rgba(16,185,129,0.16);
+    border: 1.5px solid var(--green-glow);
+    color: var(--green-glow);
+    box-shadow: 0 0 18px rgba(34,197,94,0.28);
+  }
+  .status-banner.reject {
+    background: rgba(255,59,92,0.15);
+    border: 1.5px solid var(--red);
+    color: var(--red);
+  }
+  .status-banner.info {
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.35);
+    color: var(--accent);
+  }
+
+  /* Regex cards */
+  .rx-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    transition: all .2s;
+  }
+  .rx-card.ok { border-color: var(--green-glow); box-shadow: 0 0 16px rgba(34,197,94,0.2); }
+  .rx-card.no { border-color: var(--red); }
+
+  /* Responsive */
+  @media (max-width: 1120px) {
+    .workspace { grid-template-columns: 1fr; }
+    .steps-panel { max-height: none; order: 2; }
+    .diagram-panel { order: 1; }
+  }
+  @media (max-width: 860px) {
+    .menu-btn { display: inline-flex; }
+    .sidebar {
+      position: fixed; right: 0; top: 0;
+      transform: translateX(100%);
+      box-shadow: -8px 0 30px rgba(0,0,0,0.45);
+    }
+    .sidebar.open { transform: translateX(0); }
+  }
+  .q-footer-nav {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 18px;
+  }
+  .toggle-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; cursor: pointer;
+    color: var(--text); background: var(--bg-card); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 7px; user-select: none;
+  }
+  .toggle-chip input { accent-color: var(--green); }
+  .two-trees { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  @media (max-width: 780px) { .two-trees { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-tag">University of Mosul • Cybersecurity</div>
+      <h1>مختبر نظرية الاحتسابية (Q1–Q30)</h1>
+      <p>إشراف: د. محمد چاچان يونس • 2026–2027</p>
+    </div>
+    <div class="sb-controls">
+      <input type="text" class="sb-search" id="sbSearch" placeholder="ابحث: Q27, TM, Moore, PDA...">
+      <button class="btn btn-sm" onclick="goHome()" title="الرئيسية">🏠</button>
+    </div>
+    <div class="sb-list" id="sbList"></div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn menu-btn" onclick="toggleSidebar()">☰ القائمة</button>
+        <strong id="topTitle" style="font-size:13.5px;">Theory of Computation Project — Q1–Q30</strong>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-cyan btn-sm" onclick="openQ('Q19')">📚 PDA (Push/Pop)</button>
+        <button class="btn btn-green btn-sm" onclick="openQ('Q27')">⚡ Q27 (ww)</button>
+        <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">☀️ فاتح</button>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DATA: ALL 30 QUESTIONS FROM Theory_of_Computation_Q1-Q30.pdf
+   University of Mosul — College of Computer Science & Mathematics
+   Department of Cybersecurity — Academic Year 2026–2027
+   ========================================================= */
+const SECTIONS = [
+  { id: 're', name: '1. Regular Expressions', ar: 'التعابير النمطية', qs: ['Q1'] },
+  { id: 'cfg', name: '2. Grammars & Derivation', ar: 'القواعد والاشتقاق', qs: ['Q2','Q3'] },
+  { id: 'conv', name: '3. DFA, NDFA & Conversion', ar: 'التحويل إلى DFA', qs: ['Q4','Q5','Q6'] },
+  { id: 'fa', name: '4. FA as an Acceptor', ar: 'الأوتوماتا المنتهية', qs: ['Q7','Q8','Q9'] },
+  { id: 'moore', name: '5. Moore Machine', ar: 'آلة مور', qs: ['Q10','Q11','Q12'] },
+  { id: 'mealy', name: '6. Mealy Machine', ar: 'آلة ميلي', qs: ['Q13','Q14'] },
+  { id: 'amb', name: '7. Ambiguous Grammar', ar: 'القواعد الغامضة', qs: ['Q15','Q16','Q17','Q18'] },
+  { id: 'pda', name: '8. Pushdown Automata (PDA)', ar: 'أوتوماتا المكدس', qs: ['Q19','Q20','Q21','Q22','Q23'] },
+  { id: 'tm', name: '9. Turing Machines (TM)', ar: 'آلات تورنغ', qs: ['Q24','Q25','Q26','Q27','Q28','Q29','Q30'] }
+];
+
+// Helper to keep edge syntax super clean: [from, to, labels[], bend, loopAngle]
+const Q = {
+  /* ---- Q1: Regular Expressions ---- */
+  Q1: {
+    sec: 'Regular Expressions', type: 'regex', short: 'dabc ∈ L?',
+    en: 'Does the string dabc belong to L(ab*c + d*) or to L((ab*c + d)*)?',
+    ar: 'نفحص انتماء الكلمة dabc لكل تعبير نمطي بتقسيمها إلى مقاطع مطابقة مع إضاءة خضراء للجزء المقبول.',
+    formal: 'RE1: ab*c + d*  →  dabc ∉ L(RE1)\nRE2: (ab*c + d)* →  dabc = (d)¹ · (a b¹ c)¹ ∈ L(RE2)',
+    presets: ['dabc','abbc','ddd','dabcdabbbc','ac','da'],
+    table: {
+      headers: ['Regular Expression', 'Matching (dabc)', 'Result'],
+      rows: [
+        ['ab*c + d*', 'ab*c ⇒ a bᵏ c  |  d* ⇒ dᵏ (k ≥ 0)', 'dabc ∉ L(ab*c + d*)'],
+        ['(ab*c + d)*', 'dabc = d · abc = (d)¹ · (a b¹ c)¹', 'dabc ∈ L((ab*c + d)*)']
+      ]
+    }
+  },
+
+  /* ---- Q2: Parse Tree 000#111 ---- */
+  Q2: {
+    sec: 'Grammars & Derivation', type: 'tree', short: '000#111 Parse Tree',
+    en: 'Derive the string 000#111 from the grammar G: A → 0A1 | B, B → # and draw the parse tree.',
+    ar: 'اشتقاق الكلمة 000#111 خطوة بخطوة مع رسم الشجرة وإضاءة القاعدة الحالية باللون الأخضر وتتبع الأسهم بالأحمر.',
+    formal: 'G = ({A, B}, {0, 1, #}, A, P)\nP: A → 0A1 | B ;  B → #\nDerivation: A ⇒ 0A1 ⇒ 00A11 ⇒ 000A111 ⇒ 000B111 ⇒ 000#111',
+    targetWord: '000#111',
+    table: { headers: ['Step', 'Rule Applied', 'Sentential Form'],
+      rows: [['1','A → 0A1','0A1'],['2','A → 0A1','00A11'],['3','A → 0A1','000A111'],['4','A → B','000B111'],['5','B → #','000#111']] },
+    trees: [{
+      label: 'Parse Tree — 000#111', vb: '0 0 640 420',
+      nodes: [
+        {id:'n0',l:'A',t:'nt',x:320,y:40,s:0},
+        {id:'n1',l:'0',t:'tr',x:120,y:115,p:'n0',s:1},{id:'n2',l:'A',t:'nt',x:320,y:115,p:'n0',s:1},{id:'n3',l:'1',t:'tr',x:520,y:115,p:'n0',s:1},
+        {id:'n4',l:'0',t:'tr',x:175,y:190,p:'n2',s:2},{id:'n5',l:'A',t:'nt',x:320,y:190,p:'n2',s:2},{id:'n6',l:'1',t:'tr',x:465,y:190,p:'n2',s:2},
+        {id:'n7',l:'0',t:'tr',x:225,y:265,p:'n5',s:3},{id:'n8',l:'A',t:'nt',x:320,y:265,p:'n5',s:3},{id:'n9',l:'1',t:'tr',x:415,y:265,p:'n5',s:3},
+        {id:'n10',l:'B',t:'nt',x:320,y:330,p:'n8',s:4},
+        {id:'n11',l:'#',t:'tr',x:320,y:390,p:'n10',s:5}
+      ],
+      steps: [
+        {rule:'Start', form:'A', hi:[0,1], desc:'نبدأ بالرمز الابتدائي A'},
+        {rule:'A → 0A1', form:'0A1', hi:[0,3], desc:'نوسّع A إلى 0A1'},
+        {rule:'A → 0A1', form:'00A11', hi:[1,4], desc:'نوسّع A الوسطى مرة ثانية إلى 0A1'},
+        {rule:'A → 0A1', form:'000A111', hi:[2,5], desc:'نوسّع A الوسطى مرة ثالثة إلى 0A1'},
+        {rule:'A → B', form:'000B111', hi:[3,4], desc:'نستبدل A بـ B'},
+        {rule:'B → #', form:'000#111', hi:[3,4], desc:'نستبدل B بالرمز الطرفي # — اكتملت الكلمة ✓'}
+      ]
+    }]
+  },
+
+  /* ---- Q3: Grammar a^n b^n ---- */
+  Q3: {
+    sec: 'Grammars & Derivation', type: 'tree', short: 'L₁ = {aⁿbⁿ} aabb',
+    en: 'Write a grammar for the language L₁ = {aⁿbⁿ | n ≥ 0} with the 4-tuple, and draw the parse tree for the string aabb.',
+    ar: 'بناء قاعدة اللغة aⁿbⁿ ثم اشتقاق ورسم شجرة الإعراب للكلمة aabb خطوة بخطوة.',
+    formal: 'G₁ = ({A}, {a, b}, A, P₁)\nP₁: A → aAb | ε\nDerivation: A ⇒ aAb ⇒ aaAbb ⇒ aabb',
+    targetWord: 'aabb',
+    table: { headers: ['Step', 'Rule Applied', 'Sentential Form'],
+      rows: [['1','A → aAb','aAb'],['2','A → aAb','aaAbb'],['3','A → ε','aabb']] },
+    trees: [{
+      label: 'Parse Tree — aabb', vb: '0 0 560 320',
+      nodes: [
+        {id:'n0',l:'A',t:'nt',x:280,y:40,s:0},
+        {id:'n1',l:'a',t:'tr',x:130,y:120,p:'n0',s:1},{id:'n2',l:'A',t:'nt',x:280,y:120,p:'n0',s:1},{id:'n3',l:'b',t:'tr',x:430,y:120,p:'n0',s:1},
+        {id:'n4',l:'a',t:'tr',x:185,y:200,p:'n2',s:2},{id:'n5',l:'A',t:'nt',x:280,y:200,p:'n2',s:2},{id:'n6',l:'b',t:'tr',x:375,y:200,p:'n2',s:2},
+        {id:'n7',l:'ε',t:'tr',x:280,y:275,p:'n5',s:3}
+      ],
+      steps: [
+        {rule:'Start', form:'A', hi:[0,1], desc:'الرمز الابتدائي A'},
+        {rule:'A → aAb', form:'aAb', hi:[0,3], desc:'نضيف زوج (a, b) الأول'},
+        {rule:'A → aAb', form:'aaAbb', hi:[1,4], desc:'نضيف زوج (a, b) الثاني'},
+        {rule:'A → ε', form:'aaεbb = aabb', hi:[2,3], desc:'ننهي الاشتقاق بالرمز الفارغ ε فنحصل على aabb ✓'}
+      ]
+    }]
+  },
+
+  /* ---- Q4: DFA {a,b,c} ---- */
+  Q4: {
+    sec: 'DFA, NDFA & Conversion', type: 'dfa', short: 'DFA {a, b, c}',
+    en: 'Draw the state diagram of the DFA: Q = {a, b, c}, Σ = {0, 1}, q₀ = a, F = {c} with the transition table.',
+    ar: 'محاكي DFA تفاعلي يرسم الأسهم ويتتبع كل حرف بقراءة من اليسار لليمين مع إضاءة الصف الفعّال في الجدول.',
+    formal: 'Q = {a, b, c}, Σ = {0, 1}, q₀ = a, F = {c}',
+    presets: ['10','010','101','1001','011'],
+    table: { headers: ['Present State', 'Input 0', 'Input 1'],
+      rows: [['→ a','a','b'],['b','c','a'],['* c','b','c']] },
+    machine: {
+      vb: '0 0 640 340', start: 'a', accept: ['c'],
+      nodes: [
+        {id:'a',x:130,y:170},{id:'b',x:380,y:90},{id:'c',x:490,y:260}
+      ],
+      edges: [
+        ['a','a',['0'],0,-90],
+        ['a','b',['1'],-22],
+        ['b','a',['1'],-22],
+        ['b','c',['0'],-26],
+        ['c','b',['0'],-26],
+        ['c','c',['1'],0,90]
+      ],
+      trans: { a:{'0':'a','1':'b'}, b:{'0':'c','1':'a'}, c:{'0':'b','1':'c'} }
+    }
+  },
+
+  /* ---- Q5: NDFA -> DFA (q0,q1,q2) ---- */
+  Q5: {
+    sec: 'DFA, NDFA & Conversion', type: 'multi_fa', short: 'NDFA→DFA (q₀,q₁,q₂)',
+    en: 'Convert the NDFA with states (q0, q1, q2) to an equivalent DFA.',
+    ar: 'يمكنك التبديل بين رسم الـ NDFA الأصلي والـ DFA المكافئ، وتتبع أي كلمة مثل aabbb أو ab مع حركة السهم الأحمر.',
+    formal: 'RE = a* a b b* = a⁺b⁺\nStart: [q0]   Final DFA states: [q1, q2], [q2]',
+    presets: ['ab','aabbb','aaaab','aba','b'],
+    table: { headers: ['DFA State', 'a', 'b'],
+      rows: [
+        ['→ [q0]','[q0, q1]','∅'],
+        ['[q0, q1]','[q0, q1]','[q1, q2]'],
+        ['* [q1, q2]','[q1]','[q1, q2]'],
+        ['[q1]','[q1]','[q2]'],
+        ['* [q2]','∅','∅'],
+        ['∅','∅','∅']
+      ] },
+    views: [
+      {
+        label: 'Equivalent DFA', kind: 'dfa',
+        vb: '0 0 820 390', start: '[q0]', accept: ['[q1,q2]','[q2]'], r: 34,
+        nodes: [
+          {id:'[q0]',x:115,y:105},{id:'[q0,q1]',x:400,y:105},{id:'[q1,q2]',x:690,y:105},
+          {id:'∅',x:115,y:290},{id:'[q2]',x:400,y:290},{id:'[q1]',x:690,y:290}
+        ],
+        edges: [
+          ['[q0]','[q0,q1]',['a'],0],
+          ['[q0]','∅',['b'],0],
+          ['[q0,q1]','[q0,q1]',['a'],0,-90],
+          ['[q0,q1]','[q1,q2]',['b'],0],
+          ['[q1,q2]','[q1,q2]',['b'],0,-90],
+          ['[q1,q2]','[q1]',['a'],0],
+          ['[q1]','[q1]',['a'],0,90],
+          ['[q1]','[q2]',['b'],0],
+          ['[q2]','∅',['a, b'],0],
+          ['∅','∅',['a, b'],0,90]
+        ],
+        trans: {
+          '[q0]':{'a':'[q0,q1]','b':'∅'},
+          '[q0,q1]':{'a':'[q0,q1]','b':'[q1,q2]'},
+          '[q1,q2]':{'a':'[q1]','b':'[q1,q2]'},
+          '[q1]':{'a':'[q1]','b':'[q2]'},
+          '[q2]':{'a':'∅','b':'∅'},
+          '∅':{'a':'∅','b':'∅'}
+        }
+      },
+      {
+        label: 'Original NDFA', kind: 'nfa',
+        vb: '0 0 640 270', start: 'q0', accept: ['q2'],
+        nodes: [{id:'q0',x:130,y:150},{id:'q1',x:320,y:150},{id:'q2',x:510,y:150}],
+        edges: [
+          ['q0','q0',['a'],0,-90],['q0','q1',['a'],0],
+          ['q1','q1',['a, b'],0,-90],['q1','q2',['b'],0]
+        ],
+        trans: {
+          q0:{'a':['q0','q1'],'b':[]},
+          q1:{'a':['q1'],'b':['q1','q2']},
+          q2:{'a':[],'b':[]}
+        }
+      }
+    ]
+  },
+
+  /* ---- Q6: NDFA -> DFA (p,q,r,s) ---- */
+  Q6: {
+    sec: 'DFA, NDFA & Conversion', type: 'multi_fa', short: 'NDFA→DFA (p,q,r,s)',
+    en: 'Convert the NDFA given by the table (p, q, r, s) to an equivalent DFA.',
+    ar: 'تحويل NDFA ذي 4 حالات إلى DFA مكافئ ذي 8 حالات مع إمكانية التبديل والمحاكاة الكاملة لكل كلمة.',
+    formal: 'NDFA: →p: 0→{p,q}, 1→{p} | q: 0→{r}, 1→{r} | r: 0→{s}, 1→∅ | *s: 0→{s}, 1→{s}\nEquivalent DFA has 8 states (4 accepting states containing s).',
+    presets: ['000','010','0010','1000','011'],
+    table: { headers: ['DFA State', '0', '1'],
+      rows: [
+        ['→ [p]','[p,q]','[p]'],
+        ['[p,q]','[p,q,r]','[p,r]'],
+        ['[p,q,r]','[p,q,r,s]','[p,r]'],
+        ['[p,r]','[p,q,s]','[p]'],
+        ['* [p,q,r,s]','[p,q,r,s]','[p,r,s]'],
+        ['* [p,q,s]','[p,q,r,s]','[p,r,s]'],
+        ['* [p,r,s]','[p,q,s]','[p,s]'],
+        ['* [p,s]','[p,q,s]','[p,s]']
+      ] },
+    views: [
+      {
+        label: 'Equivalent DFA (8 states)', kind: 'dfa',
+        vb: '0 0 880 540', start: '[p]', accept: ['[p,q,r,s]','[p,q,s]','[p,r,s]','[p,s]'], r: 34,
+        nodes: [
+          {id:'[p]',x:115,y:85},{id:'[p,q]',x:420,y:85},{id:'[p,q,r]',x:745,y:85},
+          {id:'[p,q,s]',x:130,y:270},{id:'[p,q,r,s]',x:435,y:270},{id:'[p,r]',x:745,y:270},
+          {id:'[p,r,s]',x:130,y:455},{id:'[p,s]',x:560,y:455}
+        ],
+        edges: [
+          ['[p]','[p]',['1'],0,-90],['[p]','[p,q]',['0'],0],
+          ['[p,q]','[p,q,r]',['0'],0],['[p,q]','[p,r]',['1'],-22],
+          ['[p,q,r]','[p,q,r,s]',['0'],-22],['[p,q,r]','[p,r]',['1'],0],
+          ['[p,r]','[p]',['1'],75],['[p,r]','[p,q,s]',['0'],-45],
+          ['[p,q,r,s]','[p,q,r,s]',['0'],0,90],['[p,q,r,s]','[p,r,s]',['1'],-22],
+          ['[p,q,s]','[p,q,r,s]',['0'],0],['[p,q,s]','[p,r,s]',['1'],-24],
+          ['[p,r,s]','[p,q,s]',['0'],-24],['[p,r,s]','[p,s]',['1'],0],
+          ['[p,s]','[p,q,s]',['0'],-25],['[p,s]','[p,s]',['1'],0,90]
+        ],
+        trans: {
+          '[p]':{'0':'[p,q]','1':'[p]'},
+          '[p,q]':{'0':'[p,q,r]','1':'[p,r]'},
+          '[p,q,r]':{'0':'[p,q,r,s]','1':'[p,r]'},
+          '[p,r]':{'0':'[p,q,s]','1':'[p]'},
+          '[p,q,r,s]':{'0':'[p,q,r,s]','1':'[p,r,s]'},
+          '[p,q,s]':{'0':'[p,q,r,s]','1':'[p,r,s]'},
+          '[p,r,s]':{'0':'[p,q,s]','1':'[p,s]'},
+          '[p,s]':{'0':'[p,q,s]','1':'[p,s]'}
+        }
+      },
+      {
+        label: 'Original NDFA (4 states)', kind: 'nfa',
+        vb: '0 0 720 260', start: 'p', accept: ['s'],
+        nodes: [{id:'p',x:115,y:145},{id:'q',x:290,y:145},{id:'r',x:465,y:145},{id:'s',x:625,y:145}],
+        edges: [
+          ['p','p',['0, 1'],0,-90],['p','q',['0'],0],
+          ['q','r',['0, 1'],0],['r','s',['0'],0],
+          ['s','s',['0, 1'],0,-90]
+        ],
+        trans: {
+          p:{'0':['p','q'],'1':['p']},
+          q:{'0':['r'],'1':['r']},
+          r:{'0':['s'],'1':[]},
+          s:{'0':['s'],'1':['s']}
+        }
+      }
+    ]
+  },
+
+  /* ---- Q7: Even 0s and Even 1s ---- */
+  Q7: {
+    sec: 'FA as an Acceptor', type: 'dfa', short: 'Even 0s & Even 1s',
+    en: 'Design an FA with Σ = {0, 1} that accepts an even number of 0 and an even number of 1. Test: 01, 1000, 0000, 111, 110101.',
+    ar: 'اضغط على أي من الكلمات الخمس المطلوبة في السؤال لمشاهدتها خطوة بخطوة على المخطط الرباعي.',
+    formal: 'q0=(even,even) [Start & Accept], q1=(odd,even), q2=(even,odd), q3=(odd,odd)',
+    presets: ['01','1000','0000','111','110101'],
+    table: { headers: ['Present State', '0', '1', '(0-parity, 1-parity)'],
+      rows: [
+        ['→ * q0','q1','q2','(even, even)'],
+        ['q1','q0','q3','(odd, even)'],
+        ['q2','q3','q0','(even, odd)'],
+        ['q3','q2','q1','(odd, odd)']
+      ] },
+    machine: {
+      vb: '0 0 600 360', start: 'q0', accept: ['q0'],
+      nodes: [{id:'q0',x:150,y:95},{id:'q1',x:450,y:95},{id:'q2',x:150,y:270},{id:'q3',x:450,y:270}],
+      edges: [
+        ['q0','q1',['0'],-22],['q1','q0',['0'],-22],
+        ['q2','q3',['0'],-22],['q3','q2',['0'],-22],
+        ['q0','q2',['1'],-22],['q2','q0',['1'],-22],
+        ['q1','q3',['1'],-22],['q3','q1',['1'],-22]
+      ],
+      trans: { q0:{'0':'q1','1':'q2'}, q1:{'0':'q0','1':'q3'}, q2:{'0':'q3','1':'q0'}, q3:{'0':'q2','1':'q1'} }
+    }
+  },
+
+  /* ---- Q8: NFA ending with 01 ---- */
+  Q8: {
+    sec: 'FA as an Acceptor', type: 'nfa', short: 'NFA ends with 01',
+    en: 'Design an NFA with Σ = {0, 1} that accepts all strings ending with 01.',
+    ar: 'محاكي غير حتمي (NFA): يضيء جميع الأسهم النشطة معاً ويتتبع مجموعة الحالات النشطة بعد كل رمز.',
+    formal: 'RE = (0 + 1)* 01',
+    presets: ['01','1101','001','1010','000'],
+    table: { headers: ['Present State', '0', '1'],
+      rows: [['→ q0','{q0, q1}','{q0}'],['q1','∅','{q2}'],['* q2','∅','∅']] },
+    machine: {
+      vb: '0 0 620 260', start: 'q0', accept: ['q2'],
+      nodes: [{id:'q0',x:130,y:150},{id:'q1',x:320,y:150},{id:'q2',x:500,y:150}],
+      edges: [['q0','q0',['0, 1'],0,-90],['q0','q1',['0'],0],['q1','q2',['1'],0]],
+      trans: { q0:{'0':['q0','q1'],'1':['q0']}, q1:{'0':[],'1':['q2']}, q2:{'0':[],'1':[]} }
+    }
+  },
+
+  /* ---- Q9: RE of Two DFAs ---- */
+  Q9: {
+    sec: 'FA as an Acceptor', type: 'multi_fa', short: 'RE of 2 DFAs',
+    en: 'Find the regular expressions (RE) of the two DFAs.',
+    ar: 'بدّل بين DFA (1) وDFA (2) لاستعراض التعبير النمطي ومحاكاة الكلمات على كل أوتوماتا.',
+    formal: 'DFA (1): RE = ab* + ab*a(a+b)* + b(a+b)* = (a + b)⁺\nDFA (2): RE = a* b',
+    presets: ['ab','aab','b','ba','abb'],
+    table: { headers: ['DFA', 'Regular Expression', 'Accepted Example'],
+      rows: [['DFA (1)','(a + b)⁺','a, b, ab, ba, abb'],['DFA (2)','a* b','b, ab, aab, aaab']] },
+    views: [
+      {
+        label: 'DFA (1): (a+b)⁺', kind: 'dfa',
+        vb: '0 0 640 270', start: 'q0', accept: ['q1','q2'],
+        nodes: [{id:'q0',x:120,y:145},{id:'q1',x:320,y:90},{id:'q2',x:510,y:170}],
+        edges: [
+          ['q0','q1',['a'],0],['q0','q2',['b'],26],
+          ['q1','q1',['b'],0,-90],['q1','q2',['a'],0],
+          ['q2','q2',['a, b'],0,90]
+        ],
+        trans: { q0:{'a':'q1','b':'q2'}, q1:{'a':'q2','b':'q1'}, q2:{'a':'q2','b':'q2'} }
+      },
+      {
+        label: 'DFA (2): a*b', kind: 'dfa',
+        vb: '0 0 640 270', start: 'q0', accept: ['q1'],
+        nodes: [{id:'q0',x:130,y:155},{id:'q1',x:330,y:155},{id:'q2',x:520,y:155}],
+        edges: [
+          ['q0','q0',['a'],0,-90],['q0','q1',['b'],0],
+          ['q1','q2',['a, b'],0],['q2','q2',['a, b'],0,-90]
+        ],
+        trans: { q0:{'a':'q0','b':'q1'}, q1:{'a':'q2','b':'q2'}, q2:{'a':'q2','b':'q2'} }
+      }
+    ]
+  },
+
+  /* ---- Q10: Moore counting aab ---- */
+  Q10: {
+    sec: 'Moore Machine', type: 'moore', short: 'Moore count "aab"',
+    en: 'Trace the strings abaab and aabaabaaababaab on the Moore machine that counts the substring aab.',
+    ar: 'آلة مور: كل حالة تحمل خرجها داخلها، وتُجمع المخرجات أسفل الكلمة مع إضاءة رقم 1 كلما تكرر المقطع aab.',
+    formal: 'abaab ⇒ output = 000001 (1 occurrence)\naabaabaaababaab ⇒ output = 0001001000100001 (No. of 1\'s = 4)',
+    presets: ['abaab','aabaabaaababaab'],
+    table: { headers: ['Present State', 'a', 'b', 'Output'],
+      rows: [['→ q0','q1','q0','0'],['q1','q2','q0','0'],['q2','q2','q3','0'],['q3','q1','q0','1']] },
+    machine: {
+      vb: '0 0 740 360', start: 'q0', outputs: {q0:'0',q1:'0',q2:'0',q3:'1'}, r: 32,
+      nodes: [{id:'q0',x:110,y:200},{id:'q1',x:340,y:85},{id:'q2',x:610,y:85},{id:'q3',x:610,y:285}],
+      edges: [
+        ['q0','q0',['b'],0,90],['q0','q1',['a'],-20],
+        ['q1','q0',['b'],-20],['q1','q2',['a'],0],
+        ['q2','q2',['a'],0,-90],['q2','q3',['b'],0],
+        ['q3','q1',['a'],-22],['q3','q0',['b'],-22]
+      ],
+      trans: { q0:{'a':'q1','b':'q0'}, q1:{'a':'q2','b':'q0'}, q2:{'a':'q2','b':'q3'}, q3:{'a':'q1','b':'q0'} }
+    }
+  },
+
+  /* ---- Q11: Moore double letter ---- */
+  Q11: {
+    sec: 'Moore Machine', type: 'moore', short: 'Moore aa / bb',
+    en: 'Design a Moore machine over {a, b} that outputs 1 for every double letter (aa or bb) and 0 otherwise.',
+    ar: 'يتتبع الحرف السابق والحالي ويُخرج 1 عند تكرار aa أو bb.',
+    formal: 'Input: abba ⇒ Full output = 00010 | Neglecting start output = 0010',
+    presets: ['abba','aabba','aaa','bbab'],
+    table: { headers: ['Present State', 'a', 'b', 'Output'],
+      rows: [['→ q0','q1','q2','0'],['q1','q3','q2','0'],['q2','q1','q4','0'],['q3','q3','q2','1'],['q4','q1','q4','1']] },
+    machine: {
+      vb: '0 0 720 380', start: 'q0', outputs: {q0:'0',q1:'0',q2:'0',q3:'1',q4:'1'}, r: 32,
+      nodes: [{id:'q0',x:105,y:190},{id:'q1',x:350,y:95},{id:'q3',x:610,y:95},{id:'q2',x:350,y:285},{id:'q4',x:610,y:285}],
+      edges: [
+        ['q0','q1',['a'],0],['q0','q2',['b'],0],
+        ['q1','q3',['a'],0],['q1','q2',['b'],-22],
+        ['q2','q1',['a'],-22],['q2','q4',['b'],0],
+        ['q3','q3',['a'],0,-90],['q3','q2',['b'],-15],
+        ['q4','q1',['a'],15],['q4','q4',['b'],0,90]
+      ],
+      trans: { q0:{'a':'q1','b':'q2'}, q1:{'a':'q3','b':'q2'}, q2:{'a':'q1','b':'q4'}, q3:{'a':'q3','b':'q2'}, q4:{'a':'q1','b':'q4'} }
+    }
+  },
+
+  /* ---- Q12: Moore A/B/C ---- */
+  Q12: {
+    sec: 'Moore Machine', type: 'moore', short: 'Moore 10→A, 11→B',
+    en: 'Design a Moore machine over {0, 1} that outputs A if the string ends with 10, B if it ends with 11, C otherwise.',
+    ar: 'يُخرج C في البداية أو غير المطابق، وA عند انتهاء القراءة بـ 10، وB عند انتهائها بـ 11.',
+    formal: 'Input: 11010 ⇒ State: q0→q1→q3→q2→q1→q2 ⇒ Output: CCBACA',
+    presets: ['11010','1110','0011','1010'],
+    table: { headers: ['Present State', '0', '1', 'Output'],
+      rows: [['→ q0','q0','q1','C'],['q1','q2','q3','C'],['q2','q0','q1','A'],['q3','q2','q3','B']] },
+    machine: {
+      vb: '0 0 660 390', start: 'q0', outputs: {q0:'C',q1:'C',q2:'A',q3:'B'}, r: 32,
+      nodes: [{id:'q0',x:160,y:105},{id:'q1',x:490,y:105},{id:'q2',x:160,y:285},{id:'q3',x:490,y:285}],
+      edges: [
+        ['q0','q0',['0'],0,-90],['q0','q1',['1'],0],
+        ['q1','q2',['0'],-18],['q1','q3',['1'],0],
+        ['q2','q0',['0'],0],['q2','q1',['1'],-22],
+        ['q3','q2',['0'],0],['q3','q3',['1'],0,90]
+      ],
+      trans: { q0:{'0':'q0','1':'q1'}, q1:{'0':'q2','1':'q3'}, q2:{'0':'q0','1':'q1'}, q3:{'0':'q2','1':'q3'} }
+    }
+  },
+
+  /* ---- Q13: Mealy 01 -> a ---- */
+  Q13: {
+    sec: 'Mealy Machine', type: 'mealy', short: 'Mealy 01 → a',
+    en: 'Design a Mealy machine that prints a whenever the sequence 01 is encountered in any binary string, and 0 otherwise.',
+    ar: 'آلة ميلي: الخرج مرتبط بالسهم (الانتقال) وليس بالحالة، وتطبع a فور قراءة التسلسل 01.',
+    formal: 'Input: 00101 ⇒ Output: 00a0a',
+    presets: ['00101','0101','1101','0001'],
+    table: { headers: ['Present State', 'Input 0: Next / Out', 'Input 1: Next / Out'],
+      rows: [['→ q0','q1 / 0','q0 / 0'],['q1','q1 / 0','q0 / a']] },
+    machine: {
+      vb: '0 0 600 280', start: 'q0',
+      nodes: [{id:'q0',x:165,y:155},{id:'q1',x:435,y:155}],
+      edges: [
+        ['q0','q0',['1/0'],0,-90],
+        ['q0','q1',['0/0'],-28],
+        ['q1','q0',['1/a'],-28],
+        ['q1','q1',['0/0'],0,-90]
+      ],
+      trans: { q0:{'0':['q1','0'],'1':['q0','0']}, q1:{'0':['q1','0'],'1':['q0','a']} }
+    }
+  },
+
+  /* ---- Q14: Mealy aa/bb -> 1 ---- */
+  Q14: {
+    sec: 'Mealy Machine', type: 'mealy', short: 'Mealy aa/bb → 1',
+    en: 'Design a Mealy machine over Σ = {a, b} for strings ending with aa or bb (output 1 when ending with aa/bb, 0 otherwise).',
+    ar: 'تُخرج 1 مباشرةً على السهم عند ورود حرفين متتاليين aa أو bb.',
+    formal: 'Input: aabb ⇒ Output: 0101',
+    presets: ['aabb','aaabbb','abba','abab'],
+    table: { headers: ['Present State', 'Input a: Next / Out', 'Input b: Next / Out'],
+      rows: [['→ q0','q1 / 0','q2 / 0'],['q1','q1 / 1','q2 / 0'],['q2','q1 / 0','q2 / 1']] },
+    machine: {
+      vb: '0 0 620 380', start: 'q0',
+      nodes: [{id:'q0',x:130,y:190},{id:'q1',x:470,y:105},{id:'q2',x:470,y:285}],
+      edges: [
+        ['q0','q1',['a/0'],0],['q0','q2',['b/0'],0],
+        ['q1','q1',['a/1'],0,-90],['q1','q2',['b/0'],-24],
+        ['q2','q1',['a/0'],-24],['q2','q2',['b/1'],0,90]
+      ],
+      trans: { q0:{'a':['q1','0'],'b':['q2','0']}, q1:{'a':['q1','1'],'b':['q2','0']}, q2:{'a':['q1','0'],'b':['q2','1']} }
+    }
+  },
+
+  /* ---- Q15: Ambiguous S -> aSbS | bSaS | ε ---- */
+  Q15: {
+    sec: 'Ambiguous Grammar', type: 'tree', short: 'Ambiguous abab',
+    en: 'Check whether the grammar S → aSbS | bSaS | ε is ambiguous or not.',
+    ar: 'القاعدة غامضة لأن الكلمة abab لها اشتقاقان أيسران مختلفان وشجرتا إعراب مختلفتان (بدّل بين الشجرة 1 و2 أو اعرضهما معاً).',
+    formal: 'Derivation (1): S ⇒ aSbS ⇒ abS ⇒ abaSbS ⇒ ababS ⇒ abab\nDerivation (2): S ⇒ aSbS ⇒ abSaSbS ⇒ abaSbS ⇒ ababS ⇒ abab\nResult: Ambiguous Grammar',
+    targetWord: 'abab',
+    table: { headers: ['#', 'Leftmost Derivation', 'Verdict'],
+      rows: [['1','S ⇒ aSbS ⇒ abS ⇒ abaSbS ⇒ ababS ⇒ abab','Tree (1)'],['2','S ⇒ aSbS ⇒ abSaSbS ⇒ abaSbS ⇒ ababS ⇒ abab','Tree (2) ⇒ Ambiguous']] },
+    trees: [
+      {
+        label: 'Parse Tree (1) — abab', vb: '0 0 540 310',
+        nodes: [
+          {id:'r',l:'S',t:'nt',x:240,y:34,s:0},
+          {id:'a1',l:'a',t:'tr',x:60,y:105,p:'r',s:1},{id:'s1',l:'S',t:'nt',x:155,y:105,p:'r',s:1},
+          {id:'b1',l:'b',t:'tr',x:245,y:105,p:'r',s:1},{id:'s2',l:'S',t:'nt',x:385,y:105,p:'r',s:1},
+          {id:'e1',l:'ε',t:'tr',x:155,y:175,p:'s1',s:2},
+          {id:'a2',l:'a',t:'tr',x:265,y:185,p:'s2',s:3},{id:'s3',l:'S',t:'nt',x:345,y:185,p:'s2',s:3},
+          {id:'b2',l:'b',t:'tr',x:425,y:185,p:'s2',s:3},{id:'s4',l:'S',t:'nt',x:495,y:185,p:'s2',s:3},
+          {id:'e2',l:'ε',t:'tr',x:345,y:255,p:'s3',s:4},{id:'e3',l:'ε',t:'tr',x:495,y:255,p:'s4',s:5}
+        ],
+        steps: [
+          {rule:'Start',form:'S',hi:[0,1],desc:'نبدأ بـ S'},
+          {rule:'S → aSbS',form:'aSbS',hi:[0,4],desc:'نوسّع الجذر إلى aSbS'},
+          {rule:'S → ε',form:'abS',hi:[1,2],desc:'نستبدل S الأولى بـ ε'},
+          {rule:'S → aSbS',form:'abaSbS',hi:[2,6],desc:'نوسّع S الثانية إلى aSbS'},
+          {rule:'S → ε',form:'ababS',hi:[3,4],desc:'نستبدل S الثالثة بـ ε'},
+          {rule:'S → ε',form:'abab',hi:[4,4],desc:'نستبدل S الأخيرة بـ ε — الشجرة الأولى ✓'}
+        ]
+      },
+      {
+        label: 'Parse Tree (2) — abab', vb: '0 0 540 310',
+        nodes: [
+          {id:'r',l:'S',t:'nt',x:270,y:34,s:0},
+          {id:'a1',l:'a',t:'tr',x:55,y:105,p:'r',s:1},{id:'s1',l:'S',t:'nt',x:230,y:105,p:'r',s:1},
+          {id:'b1',l:'b',t:'tr',x:410,y:105,p:'r',s:1},{id:'s2',l:'S',t:'nt',x:490,y:105,p:'r',s:1},
+          {id:'b2',l:'b',t:'tr',x:100,y:185,p:'s1',s:2},{id:'s3',l:'S',t:'nt',x:185,y:185,p:'s1',s:2},
+          {id:'a2',l:'a',t:'tr',x:270,y:185,p:'s1',s:2},{id:'s4',l:'S',t:'nt',x:355,y:185,p:'s1',s:2},
+          {id:'e1',l:'ε',t:'tr',x:185,y:255,p:'s3',s:3},
+          {id:'e2',l:'ε',t:'tr',x:355,y:255,p:'s4',s:4},
+          {id:'e3',l:'ε',t:'tr',x:490,y:185,p:'s2',s:5}
+        ],
+        steps: [
+          {rule:'Start',form:'S',hi:[0,1],desc:'نبدأ بـ S'},
+          {rule:'S → aSbS',form:'aSbS',hi:[0,4],desc:'نوسّع الجذر إلى aSbS'},
+          {rule:'S → bSaS',form:'abSaSbS',hi:[1,5],desc:'نوسّع S الأولى إلى bSaS (اختلاف عن الشجرة 1!)'},
+          {rule:'S → ε',form:'abaSbS',hi:[2,3],desc:'نستبدل S الوسطى الأولى بـ ε'},
+          {rule:'S → ε',form:'ababS',hi:[3,4],desc:'نستبدل S الثانية بـ ε'},
+          {rule:'S → ε',form:'abab',hi:[4,4],desc:'نستبدل S الأخيرة بـ ε — شجرة ثانية مختلفة ⇒ غامضة!'}
+        ]
+      }
+    ]
+  },
+
+  /* ---- Q16: Unambiguous S -> AB ---- */
+  Q16: {
+    sec: 'Ambiguous Grammar', type: 'tree', short: 'Unambiguous aⁿb',
+    en: 'Check whether the grammar S → AB, A → Aa | a, B → b is ambiguous or not.',
+    ar: 'القاعدة غير غامضة لأن لكل كلمة في L(G) = {aⁿb | n ≥ 1} شجرة إعراب وحيدة فقط.',
+    formal: 'L(G) = {aⁿb | n ≥ 1}\nFor aab: S ⇒ AB ⇒ AaB ⇒ aaB ⇒ aab\nResult: Unambiguous Grammar (one unique parse tree)',
+    targetWord: 'aab',
+    table: { headers: ['Step', 'Rule', 'Form'], rows: [['1','S → AB','AB'],['2','A → Aa','AaB'],['3','A → a','aaB'],['4','B → b','aab']] },
+    trees: [{
+      label: 'Unique Parse Tree — aab', vb: '0 0 440 310',
+      nodes: [
+        {id:'s',l:'S',t:'nt',x:220,y:38,s:0},
+        {id:'a1',l:'A',t:'nt',x:140,y:115,p:'s',s:1},{id:'b1',l:'B',t:'nt',x:320,y:115,p:'s',s:1},
+        {id:'a2',l:'A',t:'nt',x:95,y:195,p:'a1',s:2},{id:'ta2',l:'a',t:'tr',x:195,y:195,p:'a1',s:2},
+        {id:'ta1',l:'a',t:'tr',x:95,y:270,p:'a2',s:3},
+        {id:'tb',l:'b',t:'tr',x:320,y:195,p:'b1',s:4}
+      ],
+      steps: [
+        {rule:'Start',form:'S',hi:[0,1],desc:'نبدأ بـ S'},
+        {rule:'S → AB',form:'AB',hi:[0,2],desc:'التوسعة الوحيدة للجذر'},
+        {rule:'A → Aa',form:'AaB',hi:[0,2],desc:'نضيف a على اليسار'},
+        {rule:'A → a',form:'aaB',hi:[0,1],desc:'نغلق A بـ a'},
+        {rule:'B → b',form:'aab',hi:[2,3],desc:'نغلق B بـ b — شجرة وحيدة ⇒ غير غامضة ✓'}
+      ]
+    }]
+  },
+
+  /* ---- Q17: Ambiguous S -> AB | aaB + Remove ---- */
+  Q17: {
+    sec: 'Ambiguous Grammar', type: 'tree', short: 'Remove Ambiguity (aab)',
+    en: 'Check whether the grammar S → AB | aaB, A → a | Aa, B → b is ambiguous and remove the ambiguity.',
+    ar: 'الكلمة aab لها شجرتان (عبر AB وعبر aaB)؛ ولإزالة الغموض نحذف الإنتاج الزائد aaB.',
+    formal: 'Ambiguous: aab has 2 derivations.\nEquivalent Unambiguous Grammar:\nS → AB  |  A → Aa | a  |  B → b',
+    targetWord: 'aab',
+    table: { headers: ['Original (Ambiguous)', 'Equivalent (Unambiguous)'],
+      rows: [['S → AB | aaB','S → AB'],['A → a | Aa','A → Aa | a'],['B → b','B → b']] },
+    trees: [
+      {
+        label: 'Parse Tree (1) — S ⇒ AB', vb: '0 0 420 300',
+        nodes: [
+          {id:'s',l:'S',t:'nt',x:210,y:38,s:0},
+          {id:'a1',l:'A',t:'nt',x:135,y:115,p:'s',s:1},{id:'b1',l:'B',t:'nt',x:300,y:115,p:'s',s:1},
+          {id:'a2',l:'A',t:'nt',x:90,y:195,p:'a1',s:2},{id:'ta2',l:'a',t:'tr',x:185,y:195,p:'a1',s:2},
+          {id:'ta1',l:'a',t:'tr',x:90,y:265,p:'a2',s:3},{id:'tb',l:'b',t:'tr',x:300,y:195,p:'b1',s:4}
+        ],
+        steps: [
+          {rule:'Start',form:'S',hi:[0,1],desc:'البداية'},
+          {rule:'S → AB',form:'AB',hi:[0,2],desc:'المسار الأول: AB'},
+          {rule:'A → Aa',form:'AaB',hi:[0,2],desc:'توسعة A'},
+          {rule:'A → a',form:'aaB',hi:[0,1],desc:'تعويض A بـ a'},
+          {rule:'B → b',form:'aab',hi:[2,3],desc:'اكتمال الشجرة الأولى'}
+        ]
+      },
+      {
+        label: 'Parse Tree (2) — S ⇒ aaB', vb: '0 0 420 260',
+        nodes: [
+          {id:'s',l:'S',t:'nt',x:210,y:40,s:0},
+          {id:'ta1',l:'a',t:'tr',x:105,y:135,p:'s',s:1},{id:'ta2',l:'a',t:'tr',x:210,y:135,p:'s',s:1},{id:'b1',l:'B',t:'nt',x:315,y:135,p:'s',s:1},
+          {id:'tb',l:'b',t:'tr',x:315,y:215,p:'b1',s:2}
+        ],
+        steps: [
+          {rule:'Start',form:'S',hi:[0,1],desc:'البداية'},
+          {rule:'S → aaB',form:'aaB',hi:[0,3],desc:'المسار الثاني المباشر: aaB (سبب الغموض!)'},
+          {rule:'B → b',form:'aab',hi:[2,3],desc:'اكتمال الشجرة الثانية ⇒ نحذف aaB لإزالة الغموض ✓'}
+        ]
+      }
+    ]
+  },
+
+  /* ---- Q18: Ambiguous S -> ABA + Fix ---- */
+  Q18: {
+    sec: 'Ambiguous Grammar', type: 'tree', short: 'Remove Ambiguity (ABA)',
+    en: 'Show that the grammar S → ABA, A → aA | ε, B → bB | ε is ambiguous, and find an equivalent unambiguous grammar.',
+    ar: 'الكلمة a يمكن توليدها من A الأولى أو A الأخيرة، فنفصل الحالة التي لا تحوي b لمنع الغموض.',
+    formal: 'L(G) = a* b* a*\nEquivalent Unambiguous Grammar:\nS → A | ABD ;  A → aA | ε ;  B → bB | b ;  D → aD | ε\n(L = a* ∪ a* b⁺ a* = a* b* a*)',
+    targetWord: 'a',
+    table: { headers: ['Original (Ambiguous)', 'Unambiguous Equivalent'],
+      rows: [['S → ABA','S → A | ABD'],['A → aA | ε','A → aA | ε'],['B → bB | ε','B → bB | b ;  D → aD | ε']] },
+    trees: [
+      {
+        label: 'Tree (1) — a from first A', vb: '0 0 420 290',
+        nodes: [
+          {id:'s',l:'S',t:'nt',x:210,y:35,s:0},
+          {id:'a1',l:'A',t:'nt',x:100,y:115,p:'s',s:1},{id:'b',l:'B',t:'nt',x:220,y:115,p:'s',s:1},{id:'a2',l:'A',t:'nt',x:330,y:115,p:'s',s:1},
+          {id:'ta',l:'a',t:'tr',x:65,y:190,p:'a1',s:2},{id:'a1b',l:'A',t:'nt',x:135,y:190,p:'a1',s:2},
+          {id:'e1',l:'ε',t:'tr',x:135,y:255,p:'a1b',s:3},
+          {id:'e2',l:'ε',t:'tr',x:220,y:190,p:'b',s:4},
+          {id:'e3',l:'ε',t:'tr',x:330,y:190,p:'a2',s:5}
+        ],
+        steps: [
+          {rule:'Start',form:'S',hi:[0,1],desc:'البداية'},
+          {rule:'S → ABA',form:'ABA',hi:[0,3],desc:'توسعة الجذر'},
+          {rule:'A₁ → aA',form:'aABA',hi:[0,2],desc:'توليد a من A الأولى'},
+          {rule:'A → ε',form:'aBA',hi:[1,1],desc:'إغلاق A الأولى'},
+          {rule:'B → ε',form:'aA',hi:[1,1],desc:'حذف B'},
+          {rule:'A₂ → ε',form:'a',hi:[0,1],desc:'حذف A الثانية ⇒ الشجرة الأولى'}
+        ]
+      },
+      {
+        label: 'Tree (2) — a from last A', vb: '0 0 420 290',
+        nodes: [
+          {id:'s',l:'S',t:'nt',x:210,y:35,s:0},
+          {id:'a1',l:'A',t:'nt',x:90,y:115,p:'s',s:1},{id:'b',l:'B',t:'nt',x:200,y:115,p:'s',s:1},{id:'a2',l:'A',t:'nt',x:315,y:115,p:'s',s:1},
+          {id:'e1',l:'ε',t:'tr',x:90,y:190,p:'a1',s:2},
+          {id:'e2',l:'ε',t:'tr',x:200,y:190,p:'b',s:3},
+          {id:'ta',l:'a',t:'tr',x:280,y:190,p:'a2',s:4},{id:'a2b',l:'A',t:'nt',x:355,y:190,p:'a2',s:4},
+          {id:'e3',l:'ε',t:'tr',x:355,y:255,p:'a2b',s:5}
+        ],
+        steps: [
+          {rule:'Start',form:'S',hi:[0,1],desc:'البداية'},
+          {rule:'S → ABA',form:'ABA',hi:[0,3],desc:'توسعة الجذر'},
+          {rule:'A₁ → ε',form:'BA',hi:[0,0],desc:'حذف A الأولى'},
+          {rule:'B → ε',form:'A',hi:[0,0],desc:'حذف B'},
+          {rule:'A₂ → aA',form:'aA',hi:[0,2],desc:'توليد a من A الأخيرة (اختلاف!)'},
+          {rule:'A → ε',form:'a',hi:[0,1],desc:'الشجرة الثانية ⇒ قاعدة غامضة!'}
+        ]
+      }
+    ]
+  },
+
+  /* ---- Q19: PDA a^n b^n ---- */
+  Q19: {
+    sec: 'Pushdown Automata (PDA)', type: 'pda', short: 'PDA {aⁿbⁿ}',
+    en: 'Construct a PDA for the language L = {aⁿbⁿ | n ≥ 1}.',
+    ar: 'يدفع كل a إلى المكدس (Push) في q0، ثم يسحب a لكل b (Pop) في q1، ويقبل عند وصول z0 في qf.',
+    formal: 'M = ({q0, q1, qf}, {a, b}, {a, z0}, δ, q0, z0, {qf})\nID: (q0, aabb, z0) ⊢ (q0, abb, az0) ⊢ (q0, bb, aaz0) ⊢ (q1, b, az0) ⊢ (q1, ε, z0) ⊢ (qf, ε, z0) ACCEPT ✓',
+    presets: ['aabb','ab','aaabbb','aab'],
+    table: { headers: ['#', 'Transition Rule δ(q, input, top) = (q\', push)'],
+      rows: [
+        ['1','δ(q0, a, z0) = (q0, az0)'],
+        ['2','δ(q0, a, a) = (q0, aa)'],
+        ['3','δ(q0, b, a) = (q1, ε)'],
+        ['4','δ(q1, b, a) = (q1, ε)'],
+        ['5','δ(q1, ε, z0) = (qf, z0)']
+      ] },
+    machine: {
+      vb: '0 0 680 260', start: 'q0', accept: ['qf'], z0: 'z0',
+      nodes: [{id:'q0',x:135,y:155},{id:'q1',x:355,y:155},{id:'qf',x:560,y:155}],
+      edges: [
+        ['q0','q0',['a,z0/az0','a,a/aa'],0,-90],
+        ['q0','q1',['b,a/ε'],0],
+        ['q1','q1',['b,a/ε'],0,-90],
+        ['q1','qf',['ε,z0/z0'],0]
+      ],
+      rules: [
+        ['q0','a','z0','q0','az0',0],
+        ['q0','a','a','q0','aa',1],
+        ['q0','b','a','q1','',2],
+        ['q1','b','a','q1','',3],
+        ['q1','ε','z0','qf','z0',4]
+      ]
+    }
+  },
+
+  /* ---- Q20: PDA a^i b^j c^k ---- */
+  Q20: {
+    sec: 'Pushdown Automata (PDA)', type: 'pda', short: 'PDA {aⁱbʲcᵏ, i+j=k}',
+    en: 'Construct a PDA for the language L = {aⁱbʲcᵏ | i + j = k ; i, j, k ≥ 1}.',
+    ar: 'يدفع X لكل a ولكل b إلى المكدس (Push)، ثم يسحب X لكل c (Pop) للتأكد أن عدد c يساوي i+j.',
+    formal: 'M = ({q0, q1, q2, qf}, {a, b, c}, {X, z0}, δ, q0, z0, {qf})\nSample: abbccc ⇒ ACCEPT ✓',
+    presets: ['abbccc','abcc','aabccc','abbc'],
+    table: { headers: ['#', 'Transition Rule'],
+      rows: [
+        ['1','δ(q0, a, z0) = (q0, Xz0)'],
+        ['2','δ(q0, a, X) = (q0, XX)'],
+        ['3','δ(q0, b, X) = (q1, XX)'],
+        ['4','δ(q1, b, X) = (q1, XX)'],
+        ['5','δ(q1, c, X) = (q2, ε)'],
+        ['6','δ(q2, c, X) = (q2, ε)'],
+        ['7','δ(q2, ε, z0) = (qf, z0)']
+      ] },
+    machine: {
+      vb: '0 0 800 260', start: 'q0', accept: ['qf'], z0: 'z0',
+      nodes: [{id:'q0',x:115,y:155},{id:'q1',x:315,y:155},{id:'q2',x:515,y:155},{id:'qf',x:700,y:155}],
+      edges: [
+        ['q0','q0',['a,z0/Xz0','a,X/XX'],0,-90],
+        ['q0','q1',['b,X/XX'],0],
+        ['q1','q1',['b,X/XX'],0,-90],
+        ['q1','q2',['c,X/ε'],0],
+        ['q2','q2',['c,X/ε'],0,-90],
+        ['q2','qf',['ε,z0/z0'],0]
+      ],
+      rules: [
+        ['q0','a','z0','q0','Xz0',0],
+        ['q0','a','X','q0','XX',1],
+        ['q0','b','X','q1','XX',2],
+        ['q1','b','X','q1','XX',3],
+        ['q1','c','X','q2','',4],
+        ['q2','c','X','q2','',5],
+        ['q2','ε','z0','qf','z0',6]
+      ]
+    }
+  },
+
+  /* ---- Q21: PDA a^m b^(2m) ---- */
+  Q21: {
+    sec: 'Pushdown Automata (PDA)', type: 'pda', short: 'PDA {aᵐb²ᵐ}',
+    en: 'Construct a PDA for the language L = {aᵐb²ᵐ | m ≥ 1}.',
+    ar: 'يدفع رمزين aa (Double Push) لكل حرف a يُقرأ، ثم يسحب a واحد (Pop) لكل حرف b ليضمن أن عدد b ضعف عدد a.',
+    formal: 'M = ({q0, q1, qf}, {a, b}, {a, z0}, δ, q0, z0, {qf})\nSample: aabbbb ⇒ ACCEPT ✓',
+    presets: ['aabbbb','abb','aabbb'],
+    table: { headers: ['#', 'Transition Rule'],
+      rows: [
+        ['1','δ(q0, a, z0) = (q0, aaz0)'],
+        ['2','δ(q0, a, a) = (q0, aaa)'],
+        ['3','δ(q0, b, a) = (q1, ε)'],
+        ['4','δ(q1, b, a) = (q1, ε)'],
+        ['5','δ(q1, ε, z0) = (qf, z0)']
+      ] },
+    machine: {
+      vb: '0 0 680 260', start: 'q0', accept: ['qf'], z0: 'z0',
+      nodes: [{id:'q0',x:135,y:155},{id:'q1',x:355,y:155},{id:'qf',x:560,y:155}],
+      edges: [
+        ['q0','q0',['a,z0/aaz0','a,a/aaa'],0,-90],
+        ['q0','q1',['b,a/ε'],0],
+        ['q1','q1',['b,a/ε'],0,-90],
+        ['q1','qf',['ε,z0/z0'],0]
+      ],
+      rules: [
+        ['q0','a','z0','q0','aaz0',0],
+        ['q0','a','a','q0','aaa',1],
+        ['q0','b','a','q1','',2],
+        ['q1','b','a','q1','',3],
+        ['q1','ε','z0','qf','z0',4]
+      ]
+    }
+  },
+
+  /* ---- Q22: PDA a^n b^m c^n ---- */
+  Q22: {
+    sec: 'Pushdown Automata (PDA)', type: 'pda', short: 'PDA {aⁿbᵐcⁿ}',
+    en: 'Construct a PDA for the language L = {aⁿbᵐcⁿ | n, m ≥ 1}.',
+    ar: 'يدفع a للمكدس (Push)، يتجاهل b مع بقاء المكدس ثابتاً (Keep)، ثم يسحب a لكل c (Pop) للتأكد أن عدد c يساوي عدد a.',
+    formal: 'M = ({q0, q1, q2, qf}, {a, b, c}, {a, z0}, δ, q0, z0, {qf})\nSample: aabbbcc ⇒ ACCEPT ✓',
+    presets: ['aabbbcc','abc','aabcc','aabc'],
+    table: { headers: ['#', 'Transition Rule'],
+      rows: [
+        ['1','δ(q0, a, z0) = (q0, az0)'],
+        ['2','δ(q0, a, a) = (q0, aa)'],
+        ['3','δ(q0, b, a) = (q1, a)'],
+        ['4','δ(q1, b, a) = (q1, a)'],
+        ['5','δ(q1, c, a) = (q2, ε)'],
+        ['6','δ(q2, c, a) = (q2, ε)'],
+        ['7','δ(q2, ε, z0) = (qf, z0)']
+      ] },
+    machine: {
+      vb: '0 0 800 260', start: 'q0', accept: ['qf'], z0: 'z0',
+      nodes: [{id:'q0',x:115,y:155},{id:'q1',x:315,y:155},{id:'q2',x:515,y:155},{id:'qf',x:700,y:155}],
+      edges: [
+        ['q0','q0',['a,z0/az0','a,a/aa'],0,-90],
+        ['q0','q1',['b,a/a'],0],
+        ['q1','q1',['b,a/a'],0,-90],
+        ['q1','q2',['c,a/ε'],0],
+        ['q2','q2',['c,a/ε'],0,-90],
+        ['q2','qf',['ε,z0/z0'],0]
+      ],
+      rules: [
+        ['q0','a','z0','q0','az0',0],
+        ['q0','a','a','q0','aa',1],
+        ['q0','b','a','q1','a',2],
+        ['q1','b','a','q1','a',3],
+        ['q1','c','a','q2','',4],
+        ['q2','c','a','q2','',5],
+        ['q2','ε','z0','qf','z0',6]
+      ]
+    }
+  },
+
+  /* ---- Q23: PDA wcw' ---- */
+  Q23: {
+    sec: 'Pushdown Automata (PDA)', type: 'pda', short: 'PDA {w c w′}',
+    en: 'Construct a PDA for the language L = {w c w′ | w ∈ {a, b}*, |w| ≠ 0} where w′ is the reverse of w.',
+    ar: 'يُقسّم الكلمة حول المنتصف c إلى w وw′: يدفع النصف الأول للمكدس (Push)، يعبر c إلى q1 دون تغيير (Keep)، ويطابق المعكوس بالسحب (Pop).',
+    formal: 'M = ({q0, q1, qf}, {a, b, c}, {a, b, z0}, δ, q0, z0, {qf})\nSample: abcba ⇒ ACCEPT ✓',
+    presets: ['abcba','aacaa','abcb','bacab'],
+    splitMode: 'pivot_c',
+    table: { headers: ['#', 'Transition Rule'],
+      rows: [
+        ['1','δ(q0,a,z0)=(q0,az0) ; δ(q0,b,z0)=(q0,bz0)'],
+        ['2','δ(q0,a,a)=(q0,aa) ; δ(q0,a,b)=(q0,ab)'],
+        ['3','δ(q0,b,a)=(q0,ba) ; δ(q0,b,b)=(q0,bb)'],
+        ['4','δ(q0,c,a)=(q1,a) ; δ(q0,c,b)=(q1,b)'],
+        ['5','δ(q1,a,a)=(q1,ε) ; δ(q1,b,b)=(q1,ε)'],
+        ['6','δ(q1,ε,z0)=(qf,z0)']
+      ] },
+    machine: {
+      vb: '0 0 700 290', start: 'q0', accept: ['qf'], z0: 'z0',
+      nodes: [{id:'q0',x:145,y:185},{id:'q1',x:375,y:185},{id:'qf',x:580,y:185}],
+      edges: [
+        ['q0','q0',['a/b, z0→push','a/b, a/b→push'],0,-90],
+        ['q0','q1',['c,a/a','c,b/b'],0],
+        ['q1','q1',['a,a/ε','b,b/ε'],0,-90],
+        ['q1','qf',['ε,z0/z0'],0]
+      ],
+      rules: [
+        ['q0','a','z0','q0','az0',0],['q0','b','z0','q0','bz0',0],
+        ['q0','a','a','q0','aa',1],['q0','a','b','q0','ab',1],
+        ['q0','b','a','q0','ba',2],['q0','b','b','q0','bb',2],
+        ['q0','c','a','q1','a',3],['q0','c','b','q1','b',3],
+        ['q1','a','a','q1','',4],['q1','b','b','q1','',4],
+        ['q1','ε','z0','qf','z0',5]
+      ]
+    }
+  },
+
+  /* ---- Q24: TM ww^R ---- */
+  Q24: {
+    sec: 'Turing Machines (TM)', type: 'tm', short: 'TM {w wᴿ}',
+    en: 'Construct a TM for the language L = {w wᴿ | w ∈ {0, 1}*}.',
+    ar: 'تستبدل 1 بـ X و0 بـ Y وتطابق الطرف الأيسر مع الطرف الأيمن بالتتابع حتى تقبل في Q7.',
+    formal: 'Q = {Q0,Q1,Q2,Q3,Q33,Q4,Q5,Q6,Q7}, Σ = {0,1}, T = {0,1,X,Y,$}, F = {Q7}\n1 → X ; 0 → Y ; $ = end marker ; Example: 1001 ⇒ Q7 ACCEPTED ✓',
+    presets: ['1001','0110','110011','1010'],
+    splitMode: 'half',
+    table: { headers: ['State', 'Read → Write / Move → Next State'],
+      rows: [
+        ['Q0','1→X/R→Q1 ; 0→Y/R→Q2 ; X→X/R→Q6 ; Y→Y/R→Q6'],
+        ['Q1','0→0/R, 1→1/R→Q1 ; X/Y/$→same/L→Q3'],
+        ['Q2','0→0/R, 1→1/R→Q2 ; X/Y/$→same/L→Q33'],
+        ['Q3','1→X/L→Q4'],
+        ['Q33','0→Y/L→Q5'],
+        ['Q4','0→0/L, 1→1/L→Q4 ; X/Y→same/R→Q0'],
+        ['Q5','0→0/L, 1→1/L→Q5 ; X/Y→same/R→Q0'],
+        ['Q6','X→X/R, Y→Y/R→Q6 ; $→$/L→Q7']
+      ] },
+    machine: {
+      vb: '0 0 920 560', start: 'Q0', accept: ['Q7'], blank: '$',
+      wrap: { l: '$', r: '$', start: 1 },
+      nodes: [
+        {id:'Q0',x:115,y:215},{id:'Q1',x:320,y:115},{id:'Q3',x:555,y:115},{id:'Q4',x:790,y:115},
+        {id:'Q2',x:320,y:325},{id:'Q33',x:555,y:325},{id:'Q5',x:790,y:325},
+        {id:'Q6',x:115,y:395},{id:'Q7',x:115,y:510}
+      ],
+      edges: [
+        ['Q0','Q1',['1,X/R'],0],['Q0','Q2',['0,Y/R'],0],
+        ['Q0','Q6',['X,X/R','Y,Y/R'],0],
+        ['Q1','Q1',['0,0/R','1,1/R'],0,90],
+        ['Q1','Q3',['X,X/L','Y,Y/L','$,$/L'],0],
+        ['Q3','Q4',['1,X/L'],0],
+        ['Q4','Q4',['0,0/L','1,1/L'],0,0],
+        ['Q4','Q0',['X,X/R','Y,Y/R'],80],
+        ['Q2','Q2',['0,0/R','1,1/R'],0,-90],
+        ['Q2','Q33',['X,X/L','Y,Y/L','$,$/L'],0],
+        ['Q33','Q5',['0,Y/L'],0],
+        ['Q5','Q5',['0,0/L','1,1/L'],0,0],
+        ['Q5','Q0',['X,X/R','Y,Y/R'],-82],
+        ['Q6','Q6',['X,X/R','Y,Y/R'],0,180],
+        ['Q6','Q7',['$,$/L'],0]
+      ],
+      trans: {
+        Q0:{'1':['X','R','Q1'],'0':['Y','R','Q2'],'X':['X','R','Q6'],'Y':['Y','R','Q6']},
+        Q1:{'0':['0','R','Q1'],'1':['1','R','Q1'],'X':['X','L','Q3'],'Y':['Y','L','Q3'],'$':['$','L','Q3']},
+        Q2:{'0':['0','R','Q2'],'1':['1','R','Q2'],'X':['X','L','Q33'],'Y':['Y','L','Q33'],'$':['$','L','Q33']},
+        Q3:{'1':['X','L','Q4']},
+        Q33:{'0':['Y','L','Q5']},
+        Q4:{'0':['0','L','Q4'],'1':['1','L','Q4'],'X':['X','R','Q0'],'Y':['Y','R','Q0']},
+        Q5:{'0':['0','L','Q5'],'1':['1','L','Q5'],'X':['X','R','Q0'],'Y':['Y','R','Q0']},
+        Q6:{'X':['X','R','Q6'],'Y':['Y','R','Q6'],'$':['$','L','Q7']}
+      }
+    }
+  },
+
+  /* ---- Q25: TM 0^n 1^n 2^n ---- */
+  Q25: {
+    sec: 'Turing Machines (TM)', type: 'tm', short: 'TM {0ⁿ1ⁿ2ⁿ}',
+    en: 'Construct a TM for the language L = {0ⁿ1ⁿ2ⁿ | n ≥ 1}.',
+    ar: 'تستبدل في كل دورة: 0→A، ثم 1→B، ثم 2→C وتعود من q3 إلى q0 حتى تنتهي الأصفار وتقبل في q5 (HALT).',
+    formal: '0 → A ; 1 → B ; 2 → C ; X = end marker ; q5 = HALT (accept)\n001122X ⇒ AABBCCX ⇒ q5 ACCEPTED ✓',
+    presets: ['001122','012','0012'],
+    table: { headers: ['State', 'Read → Write / Move → Next State'],
+      rows: [
+        ['q0','0→A/R→q1 ; B→B/R→q4'],
+        ['q1','0→0/R, B→B/R→q1 ; 1→B/R→q2'],
+        ['q2','1→1/R, C→C/R→q2 ; 2→C/L→q3'],
+        ['q3','0/1/B/C→same/L→q3 ; A→A/R→q0'],
+        ['q4','B→B/R, C→C/R→q4 ; X→X/R→q5 (HALT)']
+      ] },
+    machine: {
+      vb: '0 0 880 420', start: 'q0', accept: ['q5'], blank: 'B',
+      wrap: { l: '', r: 'X', start: 0 },
+      nodes: [
+        {id:'q0',x:120,y:135},{id:'q1',x:340,y:135},{id:'q2',x:560,y:135},{id:'q3',x:770,y:135},
+        {id:'q4',x:120,y:275},{id:'q5',x:120,y:380}
+      ],
+      edges: [
+        ['q0','q1',['0,A/R'],0],
+        ['q1','q1',['0,0/R','B,B/R'],0,90],
+        ['q1','q2',['1,B/R'],0],
+        ['q2','q2',['1,1/R','C,C/R'],0,90],
+        ['q2','q3',['2,C/L'],0],
+        ['q3','q3',['0,0/L','1,1/L','B,B/L','C,C/L'],0,0],
+        ['q3','q0',['A,A/R'],90],
+        ['q0','q4',['B,B/R'],0],
+        ['q4','q4',['B,B/R','C,C/R'],0,0],
+        ['q4','q5',['X,X/R'],0]
+      ],
+      trans: {
+        q0:{'0':['A','R','q1'],'B':['B','R','q4']},
+        q1:{'0':['0','R','q1'],'B':['B','R','q1'],'1':['B','R','q2']},
+        q2:{'1':['1','R','q2'],'C':['C','R','q2'],'2':['C','L','q3']},
+        q3:{'0':['0','L','q3'],'1':['1','L','q3'],'B':['B','L','q3'],'C':['C','L','q3'],'A':['A','R','q0']},
+        q4:{'B':['B','R','q4'],'C':['C','R','q4'],'X':['X','R','q5']}
+      }
+    }
+  },
+
+  /* ---- Q26: TM Even Palindrome {a,b} ---- */
+  Q26: {
+    sec: 'Turing Machines (TM)', type: 'tm', short: 'TM Even Palindrome',
+    en: 'Construct a TM for checking the palindrome of a string of even length over {a, b}.',
+    ar: 'تميّز الحرف الأيسر بالرمز * وتمسح الحرف المطابق الأيمن بـ Δ حتى تلتقي كل الحروف فتقبل في HALT.',
+    formal: 'Left symbol → * ; matching right symbol → Δ ; Δ = blank / end marker\nababbabaΔ ⇒ ****ΔΔΔΔΔ ⇒ HALT ACCEPTED ✓',
+    presets: ['ababbaba','abba','abab'],
+    splitMode: 'half',
+    table: { headers: ['State', 'Read → Write / Move → Next State'],
+      rows: [
+        ['q0','a→*/R→q1 ; b→*/R→q4 ; Δ→Δ/L→HALT'],
+        ['q1','a→a/R, b→b/R→q1 ; Δ→Δ/L→q2'],
+        ['q2','a→Δ/L→q3'],
+        ['q3','a→a/L, b→b/L→q3 ; *→*/R→q0'],
+        ['q4','a→a/R, b→b/R→q4 ; Δ→Δ/L→q5'],
+        ['q5','b→Δ/L→q6'],
+        ['q6','a→a/L, b→b/L→q6 ; *→*/R→q0']
+      ] },
+    machine: {
+      vb: '0 0 900 470', start: 'q0', accept: ['HALT'], blank: 'Δ',
+      wrap: { l: '', r: 'Δ', start: 0 },
+      nodes: [
+        {id:'q0',x:105,y:235},{id:'HALT',x:790,y:235},
+        {id:'q1',x:295,y:115},{id:'q2',x:500,y:115},{id:'q3',x:705,y:115},
+        {id:'q4',x:295,y:355},{id:'q5',x:500,y:355},{id:'q6',x:705,y:355}
+      ],
+      edges: [
+        ['q0','q1',['a,*/R'],0],['q1','q1',['a,a/R','b,b/R'],0,90],
+        ['q1','q2',['Δ,Δ/L'],0],['q2','q3',['a,Δ/L'],0],
+        ['q3','q3',['a,a/L','b,b/L'],0,0],['q3','q0',['*,*/R'],76],
+        ['q0','HALT',['Δ,Δ/L'],0],
+        ['q0','q4',['b,*/R'],0],['q4','q4',['a,a/R','b,b/R'],0,-90],
+        ['q4','q5',['Δ,Δ/L'],0],['q5','q6',['b,Δ/L'],0],
+        ['q6','q6',['a,a/L','b,b/L'],0,0],['q6','q0',['*,*/R'],-76]
+      ],
+      trans: {
+        q0:{'a':['*','R','q1'],'b':['*','R','q4'],'Δ':['Δ','L','HALT']},
+        q1:{'a':['a','R','q1'],'b':['b','R','q1'],'Δ':['Δ','L','q2']},
+        q2:{'a':['Δ','L','q3']},
+        q3:{'a':['a','L','q3'],'b':['b','L','q3'],'*':['*','R','q0']},
+        q4:{'a':['a','R','q4'],'b':['b','R','q4'],'Δ':['Δ','L','q5']},
+        q5:{'b':['Δ','L','q6']},
+        q6:{'a':['a','L','q6'],'b':['b','L','q6'],'*':['*','R','q0']}
+      }
+    }
+  },
+
+  /* ---- Q27: FLAGSHIP TM {ww} ---- */
+  Q27: {
+    sec: 'Turing Machines (TM)', type: 'tm', short: '⭐ TM {ww} (00100010)',
+    en: 'Construct a TM for the language L = {ww | w ∈ {0,1}*}. Simulate the TM for the input string "00100010".',
+    ar: 'العرض العملي الكامل: تُقسَّم الكلمة يساراً إلى نصفين (0010 | 0010) بتوهج أخضر. المرحلة 1 تدور Q0→Q1→Q2→Q3 وتعود إلى Q0 لتحديد المنتصف. بعدها تنتقل إلى Q4 لاسترجاع النصف الأول وتدخل Q5. المرحلة 2 تطابق كل رمز (Q5→Q6/Q7→Q8→Q5) حتى القبول في Q9. المؤشر الأحمر يتتبع كل سهم ذهاباً وإياباً.',
+    formal: '0 → X ; 1 → Y ; $ = boundary ; B = blank ; Q9 = accept\nInput: 00100010 = 0010 | 0010  ⇒  Q9 ACCEPTED ✓  (87 steps total)',
+    presets: ['00100010','0101','1010','0011'],
+    splitMode: 'half',
+    isQ27: true,
+    table: { headers: ['State', 'Read → Write / Move → Next State'],
+      rows: [
+        ['Q0','0→X/R , 1→Y/R → Q1 ;  X→X/L , Y→Y/L → Q4'],
+        ['Q1','0→0/R , 1→1/R → Q1 ;  X/Y/$ → same/L → Q2'],
+        ['Q2','0→X/L , 1→Y/L → Q3'],
+        ['Q3','0→0/L , 1→1/L → Q3 ;  X→X/R , Y→Y/R → Q0'],
+        ['Q4','X→0/L , Y→1/L → Q4 ;  $→$/R → Q5'],
+        ['Q5','0→X/R → Q6 ;  1→Y/R → Q7 ;  B→B/L → Q9'],
+        ['Q6','0/1/B → same/R → Q6 ;  X→B/L → Q8'],
+        ['Q7','0/1/B → same/R → Q7 ;  Y→B/L → Q8'],
+        ['Q8','0/1/B → same/L → Q8 ;  X→X/R , Y→Y/R → Q5']
+      ] },
+    machine: {
+      vb: '0 0 940 590', start: 'Q0', accept: ['Q9'], blank: 'B',
+      wrap: { l: '$', r: '$', start: 1 },
+      nodes: [
+        {id:'Q0',x:120,y:125},{id:'Q1',x:355,y:125},{id:'Q2',x:595,y:125},{id:'Q3',x:825,y:125},
+        {id:'Q4',x:120,y:310},
+        {id:'Q5',x:355,y:375},
+        {id:'Q9',x:535,y:255},
+        {id:'Q6',x:685,y:345},
+        {id:'Q7',x:355,y:515},
+        {id:'Q8',x:685,y:515}
+      ],
+      edges: [
+        ['Q0','Q1',['0,X/R','1,Y/R'],0],
+        ['Q1','Q1',['0,0/R','1,1/R'],0,90],
+        ['Q1','Q2',['X,X/L','Y,Y/L','$,$/L'],0],
+        ['Q2','Q3',['0,X/L','1,Y/L'],0],
+        ['Q3','Q3',['0,0/L','1,1/L'],0,0],
+        ['Q3','Q0',['X,X/R','Y,Y/R'],88],
+        ['Q0','Q4',['X,X/L','Y,Y/L'],0],
+        ['Q4','Q4',['X,0/L','Y,1/L'],0,180],
+        ['Q4','Q5',['$,$/R'],0],
+        ['Q5','Q9',['B,B/L'],0],
+        ['Q5','Q6',['0,X/R'],0],
+        ['Q6','Q6',['0,0/R','1,1/R','B,B/R'],0,-90],
+        ['Q6','Q8',['X,B/L'],0],
+        ['Q5','Q7',['1,Y/R'],0],
+        ['Q7','Q7',['0,0/R','1,1/R','B,B/R'],0,180],
+        ['Q7','Q8',['Y,B/L'],0],
+        ['Q8','Q8',['0,0/L','1,1/L','B,B/L'],0,0],
+        ['Q8','Q5',['X,X/R','Y,Y/R'],-48]
+      ],
+      trans: {
+        Q0:{'0':['X','R','Q1'],'1':['Y','R','Q1'],'X':['X','L','Q4'],'Y':['Y','L','Q4']},
+        Q1:{'0':['0','R','Q1'],'1':['1','R','Q1'],'X':['X','L','Q2'],'Y':['Y','L','Q2'],'$':['$','L','Q2']},
+        Q2:{'0':['X','L','Q3'],'1':['Y','L','Q3']},
+        Q3:{'0':['0','L','Q3'],'1':['1','L','Q3'],'X':['X','R','Q0'],'Y':['Y','R','Q0']},
+        Q4:{'X':['0','L','Q4'],'Y':['1','L','Q4'],'$':['$','R','Q5']},
+        Q5:{'0':['X','R','Q6'],'1':['Y','R','Q7'],'B':['B','L','Q9']},
+        Q6:{'0':['0','R','Q6'],'1':['1','R','Q6'],'B':['B','R','Q6'],'X':['B','L','Q8']},
+        Q7:{'0':['0','R','Q7'],'1':['1','R','Q7'],'B':['B','R','Q7'],'Y':['B','L','Q8']},
+        Q8:{'0':['0','L','Q8'],'1':['1','L','Q8'],'B':['B','L','Q8'],'X':['X','R','Q5'],'Y':['Y','R','Q5']}
+      }
+    }
+  },
+
+  /* ---- Q28: TM Odd number of a's ---- */
+  Q28: {
+    sec: 'Turing Machines (TM)', type: 'tm', short: 'TM Odd # of a\'s',
+    en: 'Design a TM to recognize all strings consisting of an odd number of a\'s.',
+    ar: 'تتبدل بين q0 (زوجي) وq1 (فردي) مع كل a؛ وتقبل فقط إذا انتهت الكلمة في الحالة q1.',
+    formal: 'Σ = {a, b} ; Δ = blank ; q0 = even a\'s ; q1 = odd a\'s\naaa: |w|a = 3 (odd) ⇒ HALT ACCEPTED ✓',
+    presets: ['aaa','aabb','ababa','b'],
+    table: { headers: ['State', 'Read → Write / Move → Next State'],
+      rows: [
+        ['q0 (even)','a→a/R→q1 ; b→b/R→q0'],
+        ['q1 (odd)','a→a/R→q0 ; b→b/R→q1 ; Δ→Δ/R→HALT']
+      ] },
+    machine: {
+      vb: '0 0 660 290', start: 'q0', accept: ['HALT'], blank: 'Δ',
+      wrap: { l: '', r: 'Δ', start: 0 },
+      nodes: [{id:'q0',x:145,y:165},{id:'q1',x:375,y:165},{id:'HALT',x:575,y:165}],
+      edges: [
+        ['q0','q0',['b,b/R'],0,-90],
+        ['q0','q1',['a,a/R'],-26],
+        ['q1','q0',['a,a/R'],-26],
+        ['q1','q1',['b,b/R'],0,-90],
+        ['q1','HALT',['Δ,Δ/R'],0]
+      ],
+      trans: {
+        q0:{'a':['a','R','q1'],'b':['b','R','q0']},
+        q1:{'a':['a','R','q0'],'b':['b','R','q1'],'Δ':['Δ','R','HALT']}
+      }
+    }
+  },
+
+  /* ---- Q29: TM Erase leading 0's ---- */
+  Q29: {
+    sec: 'Turing Machines (TM)', type: 'tm', short: 'TM Erase Leading 0s',
+    en: 'Design a Turing Machine that reads a string representing a binary number and erases all leading 0\'s in the string. However, if the string comprises of only 0\'s, it keeps one 0.',
+    ar: 'تمسح الأصفار اليسرى باستبدالها بـ B حتى تقرأ 1 فتتوقف. إذا كانت كل الكلمة أصفاراً، تعود في q2 لإرجاع صفر واحد.',
+    formal: 'B = blank (erased cell) ; Δ = end marker\n00101 ⇒ BB101  |  000 ⇒ BB0',
+    presets: ['00101','000','101','0'],
+    table: { headers: ['State', 'Read → Write / Move → Next State'],
+      rows: [
+        ['q0','0→B/R→q1 ; 1→1/R→HALT'],
+        ['q1','0→B/R→q1 ; 1→1/R→HALT ; Δ→Δ/L→q2'],
+        ['q2','B→0/R→HALT']
+      ] },
+    machine: {
+      vb: '0 0 700 360', start: 'q0', accept: ['HALT'], blank: 'Δ',
+      wrap: { l: '', r: 'Δ', start: 0 },
+      nodes: [{id:'q0',x:120,y:135},{id:'q1',x:360,y:135},{id:'q2',x:360,y:295},{id:'HALT',x:595,y:135}],
+      edges: [
+        ['q0','q1',['0,B/R'],0],
+        ['q0','HALT',['1,1/R'],-68],
+        ['q1','q1',['0,B/R'],0,-90],
+        ['q1','HALT',['1,1/R'],0],
+        ['q1','q2',['Δ,Δ/L'],0],
+        ['q2','HALT',['B,0/R'],32]
+      ],
+      trans: {
+        q0:{'0':['B','R','q1'],'1':['1','R','HALT']},
+        q1:{'0':['B','R','q1'],'1':['1','R','HALT'],'Δ':['Δ','L','q2']},
+        q2:{'B':['0','R','HALT']}
+      }
+    }
+  },
+
+  /* ---- Q30: TM |w|_a = |w|_b ---- */
+  Q30: {
+    sec: 'Turing Machines (TM)', type: 'tm', short: 'TM {|w|ₐ = |w|ᵦ}',
+    en: 'Construct a TM for the language L = {w ∈ {a, b}* | |w|ₐ = |w|ᵦ}.',
+    ar: 'في كل دورة تختار أول رمز غير مؤشر (a→X في q1 أو b→Y في q2) وتبحث عن نظيره ثم تعود عبر q3 إلى q0 حتى تتساوى الكل وتقبل في HALT.',
+    formal: 'a → X ; b → Y ; Δ = blank / boundary ; HALT (accept)\nabba: |w|a = 2 = |w|b ⇒ HALT ACCEPTED ✓',
+    presets: ['abba','aabb','abab','aaab'],
+    table: { headers: ['State', 'Read → Write / Move → Next State'],
+      rows: [
+        ['q0','X→X/R, Y→Y/R→q0 ; a→X/R→q1 ; b→Y/R→q2 ; Δ→Δ/L→HALT'],
+        ['q1','a→a/R, Y→Y/R→q1 ; b→Y/L→q3'],
+        ['q2','b→b/R, X→X/R→q2 ; a→X/L→q3'],
+        ['q3','a/b/X/Y→same/L→q3 ; Δ→Δ/R→q0']
+      ] },
+    machine: {
+      vb: '0 0 880 480', start: 'q0', accept: ['HALT'], blank: 'Δ',
+      wrap: { l: 'Δ', r: 'Δ', start: 1 },
+      nodes: [
+        {id:'q0',x:150,y:240},{id:'q1',x:445,y:105},{id:'q2',x:445,y:375},{id:'q3',x:740,y:240},{id:'HALT',x:150,y:420}
+      ],
+      edges: [
+        ['q0','q0',['X,X/R','Y,Y/R'],0,180],
+        ['q0','HALT',['Δ,Δ/L'],0],
+        ['q0','q1',['a,X/R'],0],
+        ['q1','q1',['a,a/R','Y,Y/R'],0,-90],
+        ['q1','q3',['b,Y/L'],0],
+        ['q0','q2',['b,Y/R'],0],
+        ['q2','q2',['b,b/R','X,X/R'],0,90],
+        ['q2','q3',['a,X/L'],0],
+        ['q3','q3',['a,a/L','b,b/L','X,X/L','Y,Y/L'],0,0],
+        ['q3','q0',['Δ,Δ/R'],0]
+      ],
+      trans: {
+        q0:{'X':['X','R','q0'],'Y':['Y','R','q0'],'a':['X','R','q1'],'b':['Y','R','q2'],'Δ':['Δ','L','HALT']},
+        q1:{'a':['a','R','q1'],'Y':['Y','R','q1'],'b':['Y','L','q3']},
+        q2:{'b':['b','R','q2'],'X':['X','R','q2'],'a':['X','L','q3']},
+        q3:{'a':['a','L','q3'],'b':['b','L','q3'],'X':['X','L','q3'],'Y':['Y','L','q3'],'Δ':['Δ','R','q0']}
+      }
+    }
+  }
+};
+
+const ALL_IDS = Object.keys(Q);
+
+/* =========================================================
+   GLOBAL STATE
+   ========================================================= */
+let curQ = null;
+let curViewIdx = 0;
+let curTreeMode = 0; // 0=tree1, 1=tree2, 2=both
+let steps = [];
+let stepIdx = 0; // -1 = before start, 0..steps.length-1
+let playing = false;
+let playTimer = null;
+let animRaf = null;
+let progressiveDraw = true;
+let drawnEdges = new Set();
+let simResult = null;
+let curInput = '';
+let speedMs = 780;
+
+/* =========================================================
+   HELPER: PARSE PDA STACK STRING INTO TOKENS (TOP TO BOTTOM)
+   ========================================================= */
+function parseStackTokens(str) {
+  const items = [];
+  let i = 0;
+  while (i < str.length) {
+    if (str.slice(i, i + 2) === 'z0') {
+      items.push('z0');
+      i += 2;
+    } else {
+      items.push(str[i]);
+      i++;
+    }
+  }
+  return items;
+}
+
+/* =========================================================
+   UI SHELL & NAVIGATION
+   ========================================================= */
+function buildSidebar(filter = '') {
+  const box = document.getElementById('sbList');
+  const f = filter.trim().toLowerCase();
+  let html = '';
+  for (const s of SECTIONS) {
+    const matched = s.qs.filter(id => {
+      if (!f) return true;
+      const q = Q[id];
+      return (id + ' ' + q.short + ' ' + q.sec + ' ' + q.en + ' ' + s.ar).toLowerCase().includes(f);
+    });
+    if (!matched.length) continue;
+    html += `<div class="sb-group-title">${s.ar} — ${s.name.split('. ')[1]}</div>`;
+    for (const id of matched) {
+      html += `<button class="sb-item ${curQ === id ? 'active' : ''}" onclick="openQ('${id}')">
+        <span class="sb-num">${id}</span>
+        <span class="sb-title">${esc(Q[id].short)}</span>
+      </button>`;
+    }
+  }
+  box.innerHTML = html || '<p style="padding:12px;font-size:12px;color:var(--muted);">لا توجد نتائج مطابقة.</p>';
+}
+document.getElementById('sbSearch').addEventListener('input', e => buildSidebar(e.target.value));
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+function toggleTheme() {
+  const root = document.documentElement;
+  const light = root.getAttribute('data-theme') === 'light';
+  root.setAttribute('data-theme', light ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = light ? '☀️ فاتح' : '🌙 داكن';
+}
+function stopAll() {
+  playing = false;
+  clearTimeout(playTimer);
+  if (animRaf) cancelAnimationFrame(animRaf);
+  animRaf = null;
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function goHome() {
+  stopAll();
+  curQ = null;
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('topTitle').textContent = 'Theory of Computation Project — Q1–Q30';
+  buildSidebar(document.getElementById('sbSearch').value);
+  let cats = '';
+  for (const s of SECTIONS) {
+    cats += `<div class="cat-card"><h3>${s.name}<br><small style="color:var(--muted);font-weight:500;">${s.ar}</small></h3>
+      <div class="q-chips">${s.qs.map(id => `<button class="q-chip" onclick="openQ('${id}')">${id}: ${esc(Q[id].short)}</button>`).join('')}</div></div>`;
+  }
+  document.getElementById('content').innerHTML = `
+    <section class="hero">
+      <div class="hero-badge">Academic Year 2026–2027 • Interactive GitHub Pages Edition</div>
+      <h2>مشروع نظرية الاحتسابية التفاعلي (Q1 – Q30)</h2>
+      <p>منصة تعليمية تفاعلية متكاملة تعرض جميع الأسئلة الثلاثين مع خطوات الحل النظري، وجداول الانتقالات، ومكدس Push/Pop تفاعلي متحرك لأسئلة PDA، ومحاكاة عملية خطوة بخطوة بتقسيم الكلمة مع إضاءة خضراء متوهجة ومؤشر أحمر متحرك يتتبع الأسهم ذهاباً وإياباً.</p>
+      <div class="meta-grid">
+        <div class="meta-box"><div class="meta-label">الجامعة والكلية</div><div class="meta-val">جامعة الموصل — علوم الحاسوب والرياضيات</div></div>
+        <div class="meta-box"><div class="meta-label">القسم</div><div class="meta-val">قسم الأمن السيبراني (Cybersecurity)</div></div>
+        <div class="meta-box"><div class="meta-label">إشراف</div><div class="meta-val">د. محمد چاچان يونس</div></div>
+        <div class="meta-box"><div class="meta-label">إعداد الطلبة</div><div class="meta-val">صالح حسام صالح • مريم محمد يوسف • احمد حمادي عواد</div></div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-green" onclick="openQ('Q27')">🚀 ابدأ بالمثال الكامل Q27: L = {ww}</button>
+        <button class="btn btn-cyan" onclick="openQ('Q19')">📚 أوتوماتا PDA التفاعلي (Push/Pop)</button>
+        <button class="btn" onclick="openQ('Q1')">التعابير النمطية Q1</button>
+        <button class="btn" onclick="openQ('Q10')">آلات Moore (Q10)</button>
+        <button class="btn" onclick="openQ('Q30')">آلات Turing (Q30)</button>
+      </div>
+    </section>
+    <div class="cat-grid">${cats}</div>`;
+}
+
+function openQ(id) {
+  stopAll();
+  curQ = id;
+  curViewIdx = 0;
+  curTreeMode = 0;
+  drawnEdges = new Set();
+  const q = Q[id];
+  curInput = (q.presets && q.presets[0]) || q.targetWord || '';
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('topTitle').textContent = `${id} — ${q.sec}`;
+  buildSidebar(document.getElementById('sbSearch').value);
+  renderQPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getActiveView(q) {
+  if (q.type === 'multi_fa') return q.views[curViewIdx];
+  return q.machine ? Object.assign({ kind: q.type }, q.machine) : null;
+}
+
+function renderQPage() {
+  const q = Q[curQ];
+  const idx = ALL_IDS.indexOf(curQ);
+  const prevId = idx > 0 ? ALL_IDS[idx - 1] : null;
+  const nextId = idx < ALL_IDS.length - 1 ? ALL_IDS[idx + 1] : null;
+
+  // Table HTML
+  let tblHtml = '';
+  if (q.table) {
+    tblHtml = `<div class="tbl-wrap"><table class="tr-table" id="trTable">
+      <thead><tr>${q.table.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${q.table.rows.map((r, ri) => `<tr data-row="${ri}">${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+  }
+
+  let simHtml = '';
+  if (q.type === 'regex') simHtml = buildRegexSimUI(q);
+  else if (q.type === 'tree') simHtml = buildTreeSimUI(q);
+  else simHtml = buildMachineSimUI(q);
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="pill">${curQ}</span> ${esc(q.sec)}</div>
+        <span class="pill pill-green">${esc(q.short)}</span>
+      </div>
+      <div class="q-en">${esc(q.en)}</div>
+      <p class="q-ar">${esc(q.ar)}</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">📘 خطوات الحل النظري والجدول الرسمي</div>
+      </div>
+      <div class="formal-box mono">${esc(q.formal)}</div>
+      ${tblHtml}
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">⚡ المحاكي العملي ورسم الأسهم خطوة بخطوة</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          ${q.type !== 'regex' ? `<label class="toggle-chip"><input type="checkbox" id="progDrawChk" ${progressiveDraw ? 'checked' : ''} onchange="onToggleProg(this.checked)"> رسم الأسهم تدريجياً</label>` : ''}
+        </div>
+      </div>
+      ${simHtml}
+    </div>
+
+    <div class="q-footer-nav">
+      <button class="btn" ${!prevId ? 'disabled' : `onclick="openQ('${prevId}')"`}>→ السؤال السابق ${prevId || ''}</button>
+      <button class="btn" onclick="goHome()">🏠 كل الأسئلة</button>
+      <button class="btn btn-cyan" ${!nextId ? 'disabled' : `onclick="openQ('${nextId}')"`}>السؤال التالي ${nextId || ''} ←</button>
+    </div>`;
+
+  if (q.type === 'regex') { runRegexSim(); }
+  else if (q.type === 'tree') { initTreeSim(); }
+  else { initMachineSim(); }
+}
+
+function onToggleProg(val) {
+  progressiveDraw = val;
+  if (Q[curQ].type === 'tree') renderTreeFrame(false);
+  else applyEdgeVisibility();
+}
+
+/* =========================================================
+   Q1: REGEX INTERACTIVE MATCHER
+   ========================================================= */
+function buildRegexSimUI(q) {
+  return `<div class="sim-bar">
+    <input class="sim-input" id="rxInput" value="${esc(curInput)}" oninput="curInput=this.value">
+    <button class="btn btn-green btn-sm" onclick="curInput=document.getElementById('rxInput').value;runRegexSim()">فحص الكلمة</button>
+    <div class="preset-group">
+      ${q.presets.map(p => `<button class="btn btn-sm" onclick="curInput='${p}';document.getElementById('rxInput').value='${p}';runRegexSim()">${p}</button>`).join('')}
+    </div>
+  </div>
+  <div id="rxOut"></div>`;
+}
+function runRegexSim() {
+  const s = curInput.trim();
+  const re1 = /^(ab*c|d*)$/.test(s);
+  const re2Match = s.match(/ab*c|d/g);
+  const re2 = s === '' || (re2Match && re2Match.join('') === s);
+  const tokens = s === '' ? ['ε'] : (re2 ? re2Match : s.split(''));
+  const colors = tokens.map(t => `<span class="cell ${re2 ? 'active-cell' : 'bound'}" style="width:auto;padding:0 10px;margin:2px;">${esc(t)}</span>`).join('<span style="color:var(--amber);font-weight:900;margin:0 4px;">·</span>');
+  document.getElementById('rxOut').innerHTML = `
+    <div class="rx-card ${re1 ? 'ok' : 'no'}">
+      <div class="ltr" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong class="mono" style="font-size:14px;">RE₁: ab*c + d*</strong>
+        <span class="pill ${re1 ? 'pill-green' : ''}" style="${re1 ? '' : 'color:var(--red);border-color:var(--red);background:rgba(255,59,92,.14);'}">
+          ${esc(s || 'ε')} ${re1 ? '∈' : '∉'} L(ab*c + d*) ${re1 ? '✓' : '✗'}
+        </span>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">
+        ${re1 ? 'تطابقت الكلمة مباشرة مع أحد فرعي الاتحاد (إما ab*c أو d*).' : 'لا يمكن مطابقة الكلمة لأنها لا تتبع شكل a bᵏ c وحده ولا شكل dᵏ وحده (الاتحاد لا يسمح بتكرار الدمج).'}
+      </p>
+    </div>
+    <div class="rx-card ${re2 ? 'ok' : 'no'}">
+      <div class="ltr" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong class="mono" style="font-size:14px;">RE₂: (ab*c + d)*</strong>
+        <span class="pill ${re2 ? 'pill-green' : ''}" style="${re2 ? '' : 'color:var(--red);border-color:var(--red);background:rgba(255,59,92,.14);'}">
+          ${esc(s || 'ε')} ${re2 ? '∈' : '∉'} L((ab*c + d)*) ${re2 ? '✓' : '✗'}
+        </span>
+      </div>
+      <div style="margin:12px 0;text-align:center;" class="ltr">${colors}</div>
+      <p style="font-size:12.5px;color:var(--muted);">
+        ${re2 ? 'نجمة كلين (*) الخارجية تسمح بتقسيم الكلمة إلى أجزاء متتالية كل منها إما (d) أو (ab*c): ' + tokens.map(t => `(${t})`).join(' · ') : 'توجد رموز لا تنتمي لأي مقطع من (ab*c) أو (d).'}
+      </p>
+    </div>`;
+}
+
+/* =========================================================
+   PARSE TREE ENGINE (Q2, Q3, Q15, Q16, Q17, Q18)
+   ========================================================= */
+function buildTreeSimUI(q) {
+  const tabs = q.trees.length > 1
+    ? `<div class="sub-tabs">
+        ${q.trees.map((t,i) => `<button class="btn btn-sm ${curTreeMode===i?'btn-green':''}" onclick="curTreeMode=${i};initTreeSim()">${esc(t.label)}</button>`).join('')}
+        <button class="btn btn-sm ${curTreeMode===2?'btn-cyan':''}" onclick="curTreeMode=2;initTreeSim()">عرض الشجرتين معاً</button>
+      </div>` : '';
+  return `<div class="sim-bar">
+    <button class="btn btn-green btn-sm" id="playBtn" onclick="toggleTreePlay()">▶ تشغيل</button>
+    <button class="btn btn-sm" onclick="treeStep(-1)">⏮ السابق</button>
+    <button class="btn btn-sm" onclick="treeStep(1)">التالي ⏭</button>
+    <button class="btn btn-sm btn-red" onclick="treeReset()">↺ إعادة</button>
+    ${tabs}
+    <div class="speed-wrap"><span>السرعة</span><input type="range" min="300" max="1500" step="100" value="850" oninput="speedMs=1800-this.value"></div>
+  </div>
+  <div class="workspace">
+    <div class="steps-panel">
+      <div class="panel-subhead"><span>DERIVATION STEPS</span><span id="stepCounter">0 / 0</span></div>
+      <div class="word-box">
+        <div class="word-split-label">الكلمة المستهدفة والشكل الحالي (Sentential Form)</div>
+        <div class="mono" style="font-size:16px;font-weight:800;" id="treeFormBox"></div>
+      </div>
+      <div class="steps-scroll" id="stepsList"></div>
+    </div>
+    <div class="diagram-panel">
+      <div class="diag-hud">
+        <span class="live-pill idle" id="livePill">جاهز لبدء الاشتقاق</span>
+        <span style="font-size:11.5px;color:var(--muted);">الأخضر: القاعدة الحالية • الأحمر: رسم السهم</span>
+      </div>
+      <div class="svg-wrap" id="treeWrap"></div>
+    </div>
+  </div>`;
+}
+function initTreeSim() {
+  stopAll();
+  const q = Q[curQ];
+  const activeTree = q.trees[curTreeMode === 2 ? 0 : curTreeMode];
+  steps = activeTree.steps;
+  stepIdx = 0;
+  document.getElementById('stepsList').innerHTML = steps.map((st, i) => `
+    <div class="step-row" data-si="${i}" onclick="jumpTree(${i})">
+      <span class="step-idx">${i}</span>
+      <div class="step-body">
+        <div class="step-trans">${esc(st.rule)} ⇒ ${esc(st.form)}</div>
+        <div class="step-desc">${esc(st.desc)}</div>
+      </div>
+    </div>`).join('');
+  renderTreeFrame(false);
+}
+function treeReset() { stopAll(); stepIdx = 0; updatePlayBtn(false); renderTreeFrame(false); }
+function jumpTree(i) { stopAll(); stepIdx = i; updatePlayBtn(false); renderTreeFrame(true); }
+function treeStep(d) {
+  stopAll(); updatePlayBtn(false);
+  stepIdx = Math.max(0, Math.min(steps.length - 1, stepIdx + d));
+  renderTreeFrame(d > 0);
+}
+function toggleTreePlay() {
+  if (playing) { stopAll(); updatePlayBtn(false); return; }
+  if (stepIdx >= steps.length - 1) stepIdx = 0;
+  playing = true; updatePlayBtn(true);
+  const tick = () => {
+    if (!playing) return;
+    renderTreeFrame(true);
+    if (stepIdx < steps.length - 1) {
+      stepIdx++;
+      playTimer = setTimeout(tick, speedMs);
+    } else { playing = false; updatePlayBtn(false); }
+  };
+  tick();
+}
+function renderTreeSVG(tree, maxStep, animateNew) {
+  const nMap = {}; tree.nodes.forEach(n => nMap[n.id] = n);
+  let edges = '', nodes = '';
+  for (const n of tree.nodes) {
+    if (!n.p || n.s > maxStep) continue;
+    const p = nMap[n.p];
+    const isNew = n.s === maxStep && maxStep > 0;
+    const d = `M ${p.x} ${p.y + 18} L ${n.x} ${n.y - 18}`;
+    edges += `<path d="${d}" class="edge-path ${isNew ? 'active-edge' : 'drawn'}" ${isNew && animateNew ? 'data-tracer="1"' : ''} />`;
+  }
+  for (const n of tree.nodes) {
+    if (n.s > maxStep) continue;
+    const isNew = n.s === maxStep && maxStep > 0;
+    if (n.t === 'nt') {
+      nodes += `<g class="node-group ${isNew ? 'active' : ''}">
+        <circle cx="${n.x}" cy="${n.y}" r="18" class="node-circle"/>
+        <text x="${n.x}" y="${n.y}" class="node-text">${esc(n.l)}</text></g>`;
+    } else {
+      nodes += `<g class="node-group ${isNew ? 'active' : ''}">
+        <rect x="${n.x - 16}" y="${n.y - 15}" width="32" height="30" rx="7" class="node-circle"/>
+        <text x="${n.x}" y="${n.y}" class="node-text">${esc(n.l)}</text></g>`;
+    }
+  }
+  return `<svg class="stage" viewBox="${tree.vb}" style="max-height:460px;">
+    <text x="16" y="20" fill="var(--accent)" font-size="12" font-weight="700" font-family="Consolas">${esc(tree.label)}</text>
+    ${edges}${nodes}<g class="tree-tracers"></g></svg>`;
+}
+function renderTreeFrame(animate) {
+  const q = Q[curQ];
+  const st = steps[stepIdx];
+  document.getElementById('stepCounter').textContent = `${stepIdx} / ${steps.length - 1}`;
+  const f = st.form;
+  const [h0, h1] = st.hi || [0,0];
+  document.getElementById('treeFormBox').innerHTML =
+    esc(f.slice(0, h0)) +
+    `<span style="color:var(--green-glow);background:rgba(16,185,129,.22);padding:2px 6px;border-radius:6px;box-shadow:0 0 12px rgba(34,197,94,.55);">${esc(f.slice(h0, h1))}</span>` +
+    esc(f.slice(h1));
+  const pill = document.getElementById('livePill');
+  pill.className = 'live-pill ' + (stepIdx === steps.length - 1 ? 'ok' : (stepIdx > 0 ? '' : 'idle'));
+  pill.textContent = stepIdx === 0 ? 'البداية: ' + st.rule : `${st.rule}  ⇒  ${st.form}`;
+
+  document.querySelectorAll('#stepsList .step-row').forEach((el, i) => {
+    el.classList.toggle('current-step', i === stepIdx);
+    el.classList.toggle('done-step', i < stepIdx);
+    if (i === stepIdx) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  document.querySelectorAll('#trTable tbody tr').forEach((tr, ri) => tr.classList.toggle('active-row', ri === stepIdx - 1));
+
+  const wrap = document.getElementById('treeWrap');
+  if (curTreeMode === 2 && q.trees.length > 1) {
+    wrap.innerHTML = `<div class="two-trees">
+      ${renderTreeSVG(q.trees[0], q.trees[0].steps.length - 1, false)}
+      ${renderTreeSVG(q.trees[1], q.trees[1].steps.length - 1, false)}
+    </div>`;
+  } else {
+    const tr = q.trees[curTreeMode === 2 ? 0 : curTreeMode];
+    wrap.innerHTML = renderTreeSVG(tr, stepIdx, animate);
+    if (animate) {
+      wrap.querySelectorAll('path[data-tracer="1"]').forEach(p => {
+        const len = p.getTotalLength();
+        p.style.strokeDasharray = len;
+        p.style.strokeDashoffset = len;
+        const start = performance.now();
+        const dur = Math.min(480, speedMs * 0.6);
+        const stepAnim = now => {
+          const t = Math.min(1, (now - start) / dur);
+          p.style.strokeDashoffset = len * (1 - t);
+          if (t < 1) requestAnimationFrame(stepAnim);
+        };
+        requestAnimationFrame(stepAnim);
+      });
+    }
+  }
+}
+
+/* =========================================================
+   UNIVERSAL STATE MACHINE ENGINE (DFA, NFA, MOORE, MEALY, PDA, TM)
+   ========================================================= */
+function buildMachineSimUI(q) {
+  const viewTabs = q.type === 'multi_fa'
+    ? `<div class="sub-tabs">${q.views.map((v,i) =>
+        `<button class="btn btn-sm ${curViewIdx===i?'btn-cyan':''}" onclick="curViewIdx=${i};drawnEdges=new Set();initMachineSim();renderViewTabs()">${esc(v.label)}</button>`).join('')}</div>` : '';
+  const presets = (q.presets || []).map(p =>
+    `<button class="btn btn-sm" onclick="setSimInput('${p}')">${p}</button>`).join('');
+  return `<div class="sim-bar">
+    <input class="sim-input" id="simInput" value="${esc(curInput)}" placeholder="أدخل الكلمة..." onkeydown="if(event.key==='Enter')setSimInput(this.value)">
+    <button class="btn btn-cyan btn-sm" onclick="setSimInput(document.getElementById('simInput').value)">تطبيق</button>
+    <div class="preset-group">${presets}</div>
+  </div>
+  <div class="sim-bar">
+    <button class="btn btn-green btn-sm" id="playBtn" onclick="togglePlay()">▶ تشغيل تلقائي</button>
+    <button class="btn btn-sm" onclick="stepBy(-1)">⏮ السابق</button>
+    <button class="btn btn-sm" onclick="stepBy(1)">التالي ⏭</button>
+    <button class="btn btn-sm btn-red" onclick="resetSim()">↺ إعادة من البداية</button>
+    <button class="btn btn-sm" onclick="revealAllEdges()">إظهار كل الأسهم</button>
+    ${viewTabs}
+    <div class="speed-wrap"><span>السرعة</span><input type="range" min="120" max="1500" step="60" value="720" oninput="speedMs=1620-this.value"></div>
+  </div>
+  <div id="phaseJumpBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+  <div class="workspace">
+    <!-- LEFT: WORD + INTERACTIVE STACK/TAPE/OUTPUT + ORGANIZED STEPS -->
+    <div class="steps-panel">
+      <div class="panel-subhead">
+        <span>WORD &amp; STEP-BY-STEP TRACE</span>
+        <span id="stepCounter" class="mono">0 / 0</span>
+      </div>
+      <div class="word-box">
+        <div class="word-split-label" id="wordLabel">الكلمة المدخلة (تضيء بالأخضر المتوهج عند قراءتها)</div>
+        <div class="word-cells" id="wordCells"></div>
+      </div>
+      <div class="aux-box" id="auxBox" style="display:none;"></div>
+      <div class="panel-subhead" style="margin-top:2px;">
+        <span>EXECUTION STEPS</span>
+        <span style="font-size:10.5px;color:var(--green-glow);">● انقر أي خطوة للقفز</span>
+      </div>
+      <div class="steps-scroll" id="stepsList"></div>
+    </div>
+
+    <!-- RIGHT: INTERACTIVE SVG STATE DIAGRAM + RED ARROW TRACER -->
+    <div class="diagram-panel">
+      <div class="diag-hud">
+        <span class="live-pill idle" id="livePill">اضغط "تشغيل تلقائي" أو "التالي"</span>
+        <div style="display:flex;gap:10px;align-items:center;font-size:11.5px;color:var(--muted);">
+          <span><b style="color:var(--red);">━━●</b> مؤشر القراءة على السهم</span>
+          <span><b style="color:var(--green-glow);">◯</b> الحالة الحالية</span>
+        </div>
+      </div>
+      <div class="svg-wrap" id="svgWrap"></div>
+      <div id="statusBanner"></div>
+    </div>
+  </div>`;
+}
+
+function renderViewTabs() {
+  const btns = document.querySelectorAll('.sub-tabs .btn');
+  btns.forEach((b, i) => b.classList.toggle('btn-cyan', i === curViewIdx));
+}
+function setSimInput(val) {
+  curInput = val.trim();
+  const inp = document.getElementById('simInput');
+  if (inp) inp.value = curInput;
+  drawnEdges = new Set();
+  initMachineSim();
+}
+function revealAllEdges() {
+  progressiveDraw = false;
+  const chk = document.getElementById('progDrawChk');
+  if (chk) chk.checked = false;
+  applyEdgeVisibility();
+}
+function updatePlayBtn(on) {
+  const b = document.getElementById('playBtn');
+  if (b) b.innerHTML = on ? '⏸ إيقاف مؤقت' : '▶ تشغيل تلقائي';
+}
+
+/* ---- Simulation Builders ---- */
+function simulateMachine(q, m, rawInput) {
+  const kind = m.kind;
+  const list = [];
+  if (kind === 'dfa') {
+    let st = m.start;
+    for (let i = 0; i < rawInput.length; i++) {
+      const ch = rawInput[i];
+      const nxt = m.trans[st] && m.trans[st][ch];
+      if (!nxt) {
+        return { steps: list, accepted: false, finalState: st, reason: `لا يوجد انتقال من الحالة ${st} عند الرمز '${ch}'` };
+      }
+      list.push({ idx: i, from: st, to: nxt, ch, lbl: `${st} —(${ch})→ ${nxt}`, wordIdx: i, stateAfter: nxt, tableState: st, desc: `قراءة '${ch}' والانتقال من ${st} إلى ${nxt}` });
+      st = nxt;
+    }
+    const ok = m.accept.includes(st);
+    return { steps: list, accepted: ok, finalState: st, reason: ok ? `توقفت الآلة في حالة قبول ${st}` : `توقفت الآلة في ${st} (ليست حالة قبول)` };
+  }
+  if (kind === 'nfa') {
+    let set = new Set([m.start]);
+    for (let i = 0; i < rawInput.length; i++) {
+      const ch = rawInput[i];
+      const nxtSet = new Set();
+      const fired = [];
+      for (const s of set) {
+        for (const t of ((m.trans[s] && m.trans[s][ch]) || [])) {
+          nxtSet.add(t);
+          fired.push([s, t, ch]);
+        }
+      }
+      if (!nxtSet.size) {
+        return { steps: list, accepted: false, finalState: '∅', reason: `تفرع الحالات انتهى إلى ∅ عند '${ch}'` };
+      }
+      list.push({
+        idx: i, from: [...set], to: [...nxtSet], fired, ch, wordIdx: i,
+        lbl: `{${[...set].join(',')}} —(${ch})→ {${[...nxtSet].join(',')}}`,
+        desc: `قراءة '${ch}': تتنشط ${fired.length} انتقالات متوازية`
+      });
+      set = nxtSet;
+    }
+    const ok = [...set].some(s => m.accept.includes(s));
+    return { steps: list, accepted: ok, finalState: `{${[...set].join(',')}}`, reason: ok ? 'توجد حالة قبول ضمن المجموعة النشطة' : 'لا توجد حالة قبول ضمن المجموعة النهائية' };
+  }
+  if (kind === 'moore') {
+    let st = m.start;
+    const outs = [m.outputs[st]];
+    list.push({ idx: -1, from: st, to: st, ch: '—', lbl: `Start ${st} ⇒ Output ${m.outputs[st]}`, wordIdx: -1, outSeq: [...outs], tableState: st, desc: `البداية عند ${st} بخرج أولي ${m.outputs[st]}`, isStart: true });
+    for (let i = 0; i < rawInput.length; i++) {
+      const ch = rawInput[i];
+      const nxt = m.trans[st] && m.trans[st][ch];
+      if (!nxt) return { steps: list, accepted: false, finalState: st, reason: `انتقال غير معرف من ${st} بالرمز '${ch}'` };
+      outs.push(m.outputs[nxt]);
+      list.push({ idx: i, from: st, to: nxt, ch, lbl: `${st} —(${ch})→ ${nxt} / ${m.outputs[nxt]}`, wordIdx: i, outSeq: [...outs], tableState: st, desc: `قراءة '${ch}' → ${nxt} يُخرج ${m.outputs[nxt]}` });
+      st = nxt;
+    }
+    return { steps: list, accepted: true, finalState: st, output: outs.join(''), reason: `اكتمل التتبع • الخرج الكلي = ${outs.join('')}` };
+  }
+  if (kind === 'mealy') {
+    let st = m.start;
+    const outs = [];
+    for (let i = 0; i < rawInput.length; i++) {
+      const ch = rawInput[i];
+      const pair = m.trans[st] && m.trans[st][ch];
+      if (!pair) return { steps: list, accepted: false, finalState: st, reason: `انتقال غير معرف من ${st} بالرمز '${ch}'` };
+      const [nxt, out] = pair;
+      outs.push(out);
+      list.push({ idx: i, from: st, to: nxt, ch, out, lbl: `${st} —(${ch}/${out})→ ${nxt}`, wordIdx: i, outSeq: [...outs], tableState: st, desc: `قراءة '${ch}' → طباعة '${out}' والانتقال إلى ${nxt}` });
+      st = nxt;
+    }
+    return { steps: list, accepted: true, finalState: st, output: outs.join(''), reason: `اكتمل التتبع • الخرج الكلي = ${outs.join('')}` };
+  }
+  if (kind === 'pda') {
+    let st = m.start;
+    let stack = m.z0;
+    let pos = 0;
+    for (let k = 0; k < 200; k++) {
+      if (m.accept.includes(st) && pos === rawInput.length) {
+        return { steps: list, accepted: true, finalState: st, reason: 'تم قبول الكلمة عند الحالة النهائية qf مع بقاء z0 ✓' };
+      }
+      const ch = pos < rawInput.length ? rawInput[pos] : 'ε';
+      const top = stack === 'z0' ? 'z0' : (stack.startsWith('z0') ? 'z0' : stack[0]);
+      const rest = top === 'z0' ? stack.slice(2) : stack.slice(1);
+      const findRule = sym => m.rules.find(r => r[0] === st && r[1] === sym && r[2] === top);
+      let rule = ch !== 'ε' ? findRule(ch) : null;
+      let usedEps = false;
+      if (!rule) { rule = findRule('ε'); usedEps = true; }
+      if (!rule) {
+        return { steps: list, accepted: false, finalState: st, reason: `توقفت PDA في ${st} عند ('${ch}', top=${top})` };
+      }
+      const [, rSym, rTop, nxt, pushStr, rowIdx] = rule;
+      const newStack = pushStr + rest;
+      const wordIdx = pos;
+
+      // Classify exact Stack Operation (PUSH / POP / NOOP / ACCEPT) for interactive animation
+      let stackOp = 'NOOP';
+      let opSymbols = [];
+      let pushedCount = 0;
+      let desc = '';
+
+      if (pushStr === '') {
+        stackOp = 'POP';
+        opSymbols = [rTop];
+        pushedCount = 0;
+        desc = `Pop (${rTop}) — سحب '${rTop}' من قمة المكدس`;
+      } else if (pushStr === rTop) {
+        if (m.accept.includes(nxt)) {
+          stackOp = 'ACCEPT';
+          opSymbols = [rTop];
+          desc = `قبول (Accept) — انتهى الإدخال وبقي '${rTop}' في المكدس`;
+        } else {
+          stackOp = 'NOOP';
+          opSymbols = [rTop];
+          desc = `Keep (${rTop}) — الإبقاء على '${rTop}' في قمة المكدس دون تغيير`;
+        }
+      } else if (pushStr.endsWith(rTop)) {
+        const addedStr = pushStr.slice(0, pushStr.length - rTop.length);
+        opSymbols = parseStackTokens(addedStr);
+        stackOp = 'PUSH';
+        pushedCount = opSymbols.length;
+        desc = opSymbols.length > 1
+          ? `Push (${opSymbols.join(', ')}) — إضافة ${opSymbols.length} رموز (${opSymbols.join(' و ')}) إلى قمة المكدس`
+          : `Push (${opSymbols[0]}) — إضافة '${opSymbols[0]}' إلى قمة المكدس`;
+      } else {
+        opSymbols = parseStackTokens(pushStr);
+        stackOp = 'PUSH';
+        pushedCount = opSymbols.length;
+        desc = `استبدال '${rTop}' بـ '${pushStr}' في قمة المكدس`;
+      }
+
+      list.push({
+        idx: k, from: st, to: nxt, ch: rSym, ruleKey: `${rSym},${rTop}/`,
+        lbl: `${st} —(${rSym}, ${rTop} / ${pushStr || 'ε'})→ ${nxt}`,
+        wordIdx, isEps: usedEps,
+        stackBefore: stack, stackAfter: newStack,
+        stackOp, opSymbols, pushedCount,
+        rowIdx, desc
+      });
+      if (!usedEps) pos++;
+      st = nxt;
+      stack = newStack;
+    }
+    return { steps: list, accepted: false, finalState: st, reason: 'تجاوز حد الخطوات' };
+  }
+  if (kind === 'tm') {
+    const tape = (m.wrap.l + rawInput + m.wrap.r).split('');
+    let head = m.wrap.start;
+    let st = m.start;
+    let phase = q.isQ27 ? 1 : 0;
+    let round = 1;
+    for (let k = 0; k < 260; k++) {
+      if (m.accept.includes(st)) {
+        return { steps: list, accepted: true, finalState: st, finalTape: tape.join(''), reason: `توقفت آلة تورنغ في حالة القبول ${st} • الشريط النهائي: ${tape.join('')}` };
+      }
+      const sym = tape[head] ?? m.blank;
+      const rule = m.trans[st] && m.trans[st][sym];
+      if (!rule) {
+        return { steps: list, accepted: false, finalState: st, finalTape: tape.join(''), reason: `مرفوضة: لا يوجد انتقال من ${st} عند الرمز '${sym}'` };
+      }
+      const [wr, mv, nxt] = rule;
+      const beforeTape = tape.slice();
+      const headBefore = head;
+      tape[head] = wr;
+      head += mv === 'R' ? 1 : -1;
+      if (head < 0) { tape.unshift(m.blank); head = 0; }
+      else if (head >= tape.length) tape.push(m.blank);
+
+      let phaseTag = '', phaseCls = '', desc = `قراءة ${sym} ← كتابة ${wr} ← تحرك ${mv === 'R' ? 'يمين R' : 'يسار L'}`;
+      if (q.isQ27) {
+        if (st === 'Q0' && (nxt === 'Q4')) {
+          phase = 2; phaseTag = 'المرحلة الانتقالية — اكتمل تحديد المنتصف، الانتقال إلى Q4 لاسترجاع النصف الأول'; phaseCls = 'pt';
+          desc = `وجدنا ${sym} (منتصف الكلمة!) — ننتقل إلى Q4 ونرجع لليسار`;
+        } else if (st === 'Q4' && nxt === 'Q5') {
+          phase = 3; round = 1; phaseTag = 'المرحلة 2 — مطابقة النصفين (Q5 → Q6/Q7 → Q8 → Q5)'; phaseCls = 'p2';
+          desc = `وصلنا الحد الأيسر $ — نبدأ مطابقة النصف الأول مع الثاني`;
+        } else if (nxt === 'Q9') {
+          phase = 4; phaseTag = 'النهاية — القبول في Q9 (ACCEPT ✓)'; phaseCls = 'pf';
+          desc = `كل رموز النصفين متطابقة تماماً — قبول!`;
+        } else if (st === 'Q0' && phase === 1 && (k === 0 || list[list.length-1]?.to === 'Q0')) {
+          phaseTag = `المرحلة 1 (إيجاد المنتصف) — الجولة ${round}: ${st}→Q1→Q2→Q3→Q0`; phaseCls = '';
+        } else if (st === 'Q3' && nxt === 'Q0') {
+          desc = `العودة على السهم ${st} → Q0 لبدء الجولة التالية من التأشير`;
+          round++;
+        } else if (st === 'Q8' && nxt === 'Q5') {
+          desc = `العودة على السهم Q8 → Q5 لمطابقة البت التالي`;
+          round++;
+        } else if (st === 'Q5' && (nxt === 'Q6' || nxt === 'Q7')) {
+          phaseTag = `المرحلة 2 — جولة مطابقة رقم ${round} (${wr === 'X' ? 'مطابقة 0' : 'مطابقة 1'})`; phaseCls = 'p2';
+        }
+      } else if (curQ === 'Q25' && st === 'q0' && nxt === 'q4') {
+        phaseTag = 'التحقق النهائي — المرور على B وC ثم X'; phaseCls = 'pf';
+      } else if (st === 'q3' && nxt === 'q0' || st === 'q4' && nxt === 'q0' || st === 'q5' && nxt === 'q0' || st === 'q6' && nxt === 'q0') {
+        desc += ' (عودة لبداية الدورة)';
+      }
+
+      list.push({
+        idx: k, from: st, to: nxt, ch: sym, wr, mv,
+        ruleKey: `${sym},${wr}/${mv}`,
+        lbl: `${st} —(${sym}, ${wr}/${mv})→ ${nxt}`,
+        tapeBefore: beforeTape, headBefore,
+        tapeAfter: tape.slice(), headAfter: head,
+        wordIdx: headBefore, tableState: st,
+        phase, phaseTag, phaseCls, desc
+      });
+      st = nxt;
+    }
+    return { steps: list, accepted: false, finalState: st, finalTape: tape.join(''), reason: 'تجاوز حد الخطوات المسموح' };
+  }
+  return { steps: list, accepted: false, reason: '' };
+}
+
+/* ---- SVG Geometry Builder ---- */
+function edgeGeom(a, b, r, bend = 0, loopAngle = -90) {
+  if (a.id === b.id) {
+    const ang = loopAngle * Math.PI / 180;
+    const a1 = ang - 0.45, a2 = ang + 0.45;
+    const sx = a.x + r * Math.cos(a1), sy = a.y + r * Math.sin(a1);
+    const ex = a.x + (r + 3) * Math.cos(a2), ey = a.y + (r + 3) * Math.sin(a2);
+    const c1x = a.x + (r + 54) * Math.cos(a1 - 0.16), c1y = a.y + (r + 54) * Math.sin(a1 - 0.16);
+    const c2x = a.x + (r + 54) * Math.cos(a2 + 0.16), c2y = a.y + (r + 54) * Math.sin(a2 + 0.16);
+    return { d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+             lx: a.x + (r + 56) * Math.cos(ang), ly: a.y + (r + 56) * Math.sin(ang), isLoop: true, ang };
+  }
+  const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 1;
+  const nx = -dy / dist, ny = dx / dist;
+  const cx = (a.x + b.x) / 2 + nx * bend, cy = (a.y + b.y) / 2 + ny * bend;
+  const d1 = Math.hypot(cx - a.x, cy - a.y) || 1;
+  const d2 = Math.hypot(b.x - cx, b.y - cy) || 1;
+  const sx = a.x + ((cx - a.x) / d1) * r, sy = a.y + ((cy - a.y) / d1) * r;
+  const ex = b.x - ((b.x - cx) / d2) * (r + 5), ey = b.y - ((b.y - cy) / d2) * (r + 5);
+  return { d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+           lx: 0.25 * sx + 0.5 * cx + 0.25 * ex, ly: 0.25 * sy + 0.5 * cy + 0.25 * ey, isLoop: false };
+}
+
+function renderMachineSVG(m) {
+  const r = m.r || 28;
+  const nMap = {}; m.nodes.forEach(n => nMap[n.id] = n);
+  let edgesHtml = '', labelsHtml = '', nodesHtml = '';
+  const startNode = nMap[m.start];
+
+  m.edges.forEach((e, ei) => {
+    const [u, v, labels, bend, lAng] = e;
+    const g = edgeGeom(nMap[u], nMap[v], r, bend || 0, lAng ?? -90);
+    const key = `${u}->${v}`;
+    edgesHtml += `<path id="edge-${ei}" data-key="${esc(key)}" d="${g.d}" class="edge-path" marker-end="url(#arrowDef)"/>`;
+
+    const maxChars = Math.max(...labels.map(l => l.length));
+    const pw = Math.max(26, maxChars * 6.8 + 12);
+    const ph = labels.length * 13 + 7;
+    let ly = g.ly;
+    if (g.isLoop) {
+      if (Math.sin(g.ang) < -0.5) ly -= (ph / 2 - 4);
+      else if (Math.sin(g.ang) > 0.5) ly += (ph / 2 - 4);
+    }
+    let lx = g.lx;
+    if (g.isLoop) {
+      if (Math.cos(g.ang) > 0.5) lx += (pw / 2 - 12);
+      else if (Math.cos(g.ang) < -0.5) lx -= (pw / 2 - 12);
+    }
+    const lines = labels.map((l, li) =>
+      `<text data-lbl="${esc(l)}" x="${lx}" y="${ly - ((labels.length - 1) * 6.5) + li * 13}" class="edge-lbl-txt">${esc(l)}</text>`).join('');
+    labelsHtml += `<g id="lbl-${ei}" data-key="${esc(key)}">
+      <rect x="${lx - pw / 2}" y="${ly - ph / 2}" width="${pw}" height="${ph}" class="edge-lbl-bg"/>
+      ${lines}</g>`;
+  });
+
+  // Start arrow
+  const startArr = `<line x1="${startNode.x - r - 36}" y1="${startNode.y}" x2="${startNode.x - r - 4}" y2="${startNode.y}" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#arrowCyan)"/>`;
+
+  for (const n of m.nodes) {
+    const isAcc = m.accept && m.accept.includes(n.id);
+    const disp = m.outputs ? `${n.id}/${m.outputs[n.id]}` : n.id;
+    nodesHtml += `<g class="node-group" id="node-${esc(n.id)}" data-node="${esc(n.id)}">
+      <circle cx="${n.x}" cy="${n.y}" r="${r}" class="node-circle"/>
+      ${isAcc ? `<circle cx="${n.x}" cy="${n.y}" r="${r - 5}" class="node-inner"/>` : ''}
+      <text x="${n.x}" y="${n.y}" class="node-text" style="font-size:${disp.length > 5 ? 10 : 12.5}px;">${esc(disp)}</text>
+    </g>`;
+  }
+
+  document.getElementById('svgWrap').innerHTML = `
+    <svg class="stage" id="stageSvg" viewBox="${m.vb}">
+      <defs>
+        <marker id="arrowDef" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="var(--edge-drawn)"/>
+        </marker>
+        <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/>
+        </marker>
+        <filter id="redGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      ${edgesHtml}
+      <g id="tracerLayer"></g>
+      ${startArr}
+      ${nodesHtml}
+      ${labelsHtml}
+    </svg>`;
+}
+
+function applyEdgeVisibility() {
+  document.querySelectorAll('#stageSvg .edge-path').forEach(p => {
+    const k = p.getAttribute('data-key');
+    const ei = p.id.replace('edge-', '');
+    const lbl = document.getElementById('lbl-' + ei);
+    const show = !progressiveDraw || drawnEdges.has(k);
+    p.style.opacity = show ? '1' : '0.12';
+    p.style.strokeDasharray = '';
+    p.style.strokeDashoffset = '';
+    p.classList.toggle('drawn', show && drawnEdges.has(k));
+    if (lbl) lbl.style.opacity = show ? '1' : '0.28';
+  });
+}
+
+function initMachineSim() {
+  stopAll();
+  updatePlayBtn(false);
+  const q = Q[curQ];
+  const m = getActiveView(q);
+  renderMachineSVG(m);
+  simResult = simulateMachine(q, m, curInput);
+  steps = simResult.steps;
+  stepIdx = -1;
+  drawnEdges = new Set();
+
+  // Build steps list grouped by phase headers (with Push/Pop badges for PDA)
+  let html = '';
+  steps.forEach((st, i) => {
+    if (st.phaseTag) {
+      html += `<div class="phase-hdr ${st.phaseCls}">${esc(st.phaseTag)}</div>`;
+    }
+    let opTagHtml = '';
+    if (m.kind === 'pda' && st.stackOp) {
+      const cls = st.stackOp === 'PUSH' ? 'op-push' : (st.stackOp === 'POP' ? 'op-pop' : (st.stackOp === 'ACCEPT' ? 'op-accept' : 'op-noop'));
+      const txt = st.stackOp === 'PUSH' ? `PUSH +${st.opSymbols.join('')}`
+                : st.stackOp === 'POP' ? `POP -${st.opSymbols[0]}`
+                : st.stackOp === 'ACCEPT' ? 'ACCEPT ✓' : 'KEEP';
+      opTagHtml = `<span class="mini-op-tag ${cls}">${esc(txt)}</span>`;
+    }
+    html += `<div class="step-row" data-si="${i}" onclick="jumpToStep(${i})">
+      <span class="step-idx">${i + 1}</span>
+      <div class="step-body">
+        <div class="step-trans">${opTagHtml}${esc(st.lbl)}</div>
+        <div class="step-desc">${esc(st.desc)}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('stepsList').innerHTML = html || '<p style="font-size:12px;color:var(--muted);padding:10px;">أدخل كلمة ثم اضغط تطبيق.</p>';
+
+  // Phase jump bar (especially awesome for Q27!)
+  const pj = document.getElementById('phaseJumpBar');
+  if (q.isQ27 && steps.length) {
+    const iQ4 = steps.findIndex(s => s.phase === 2);
+    const iP2 = steps.findIndex(s => s.phase === 3);
+    const iQ9 = steps.findIndex(s => s.to === 'Q9');
+    pj.innerHTML = `<span style="font-size:11.5px;color:var(--muted);align-self:center;">قفز سريع لمراحل Q27:</span>
+      <button class="btn btn-sm" onclick="jumpToStep(0)">المرحلة 1 (Q0→Q3→Q0)</button>
+      ${iQ4 >= 0 ? `<button class="btn btn-sm" onclick="jumpToStep(${iQ4})">الانتقال إلى Q4 (الاسترجاع)</button>` : ''}
+      ${iP2 >= 0 ? `<button class="btn btn-sm" onclick="jumpToStep(${iP2})">المرحلة 2 (Q5→Q8→Q5)</button>` : ''}
+      ${iQ9 >= 0 ? `<button class="btn btn-sm btn-green" onclick="jumpToStep(${iQ9})">النهاية Q9 ✓</button>` : ''}`;
+  } else pj.innerHTML = '';
+
+  applyEdgeVisibility();
+  renderWordBox(q, m, null, false);
+  updateBanner();
+  updateNodeHighlight(null, m);
+  document.getElementById('stepCounter').textContent = `0 / ${steps.length}`;
+}
+
+/* ---- Interactive Animated PDA Stack Renderer ---- */
+function renderInteractivePDAStack(aux, m, st, animate) {
+  const stkStr = st ? st.stackAfter : m.z0;
+  const tokensTopToBottom = parseStackTokens(stkStr);
+  const tokensBottomToTop = [...tokensTopToBottom].reverse();
+
+  let badgeCls = '';
+  let badgeText = 'INIT (z0)';
+  if (st) {
+    if (st.stackOp === 'PUSH') {
+      badgeCls = 'op-push';
+      badgeText = `PUSH (+${st.opSymbols.join(', ')})`;
+    } else if (st.stackOp === 'POP') {
+      badgeCls = 'op-pop';
+      badgeText = `POP (-${st.opSymbols[0]})`;
+    } else if (st.stackOp === 'ACCEPT') {
+      badgeCls = 'op-accept';
+      badgeText = 'ACCEPT ✓';
+    } else {
+      badgeCls = 'op-noop';
+      badgeText = `KEEP (${st.opSymbols[0]})`;
+    }
+  }
+
+  aux.style.display = 'block';
+  aux.innerHTML = `
+    <div class="pda-stack-header">
+      <div class="pda-stack-meta">
+        <span>المكدس التفاعلي (Stack)</span>
+        <span style="opacity:.75;">• العمق: ${tokensTopToBottom.length}</span>
+      </div>
+      <span class="pda-op-badge ${badgeCls}">${esc(badgeText)}</span>
+    </div>
+    <div class="pda-stack-stage">
+      <div class="pda-stack-bucket" id="pdaStackBucket"></div>
+    </div>
+    <div class="pda-stack-footer">
+      <span>الأخضر: Push • الأحمر: Pop</span>
+      <span class="mono ltr">Top → ${esc(tokensTopToBottom.join(' '))}</span>
+    </div>
+  `;
+
+  const bucket = document.getElementById('pdaStackBucket');
+  if (!bucket) return;
+
+  const total = tokensBottomToTop.length;
+  tokensBottomToTop.forEach((sym, idx) => {
+    const div = document.createElement('div');
+    div.className = 'pda-stack-item';
+    if (idx === 0 && sym === 'z0') div.classList.add('z0');
+    if (idx === total - 1) div.classList.add('top-item');
+
+    if (animate && st) {
+      if (st.stackOp === 'PUSH' && idx >= total - st.pushedCount) {
+        div.classList.add('anim-push');
+        // Stagger animation when pushing 2 symbols (e.g., Q21: a -> aa)
+        const pushOrder = idx - (total - st.pushedCount);
+        if (st.pushedCount > 1) {
+          div.style.animationDelay = `${pushOrder * 0.11}s`;
+        }
+      } else if (st.stackOp === 'NOOP' && idx === total - 1) {
+        div.classList.add('anim-keep');
+      } else if (st.stackOp === 'ACCEPT' && idx === total - 1) {
+        div.classList.add('anim-accept');
+      }
+    }
+
+    div.textContent = sym;
+    bucket.appendChild(div);
+  });
+
+  // Animated flying ghost item for POP
+  if (animate && st && st.stackOp === 'POP' && st.opSymbols && st.opSymbols[0]) {
+    const ghost = document.createElement('div');
+    ghost.className = 'pda-stack-item anim-pop';
+    ghost.textContent = `${st.opSymbols[0]}  ↑ POP`;
+    bucket.appendChild(ghost);
+    setTimeout(() => ghost.remove(), 490);
+  }
+}
+
+function renderWordBox(q, m, st, animate = false) {
+  const wc = document.getElementById('wordCells');
+  const wl = document.getElementById('wordLabel');
+  const aux = document.getElementById('auxBox');
+  if (m.kind === 'tm') {
+    const tape = st ? st.tapeBefore : (m.wrap.l + curInput + m.wrap.r).split('');
+    const head = st ? st.headBefore : m.wrap.start;
+    const isSplit = q.splitMode === 'half' && curInput.length >= 2 && curInput.length % 2 === 0;
+    const hasL = m.wrap.l.length;
+    const midIdx = hasL + curInput.length / 2;
+    wl.textContent = isSplit
+      ? `الكلمة مُقسّمة إلى نصفين (${curInput.slice(0, curInput.length/2)} | ${curInput.slice(curInput.length/2)}) — يتوهج الجزء النشط بالأخضر`
+      : 'شريط آلة تورنغ الحي (Tape) — يشير السهم الأحمر للخلية الحالية';
+
+    const cellHtml = (c, i) => {
+      const cls = i === head ? 'active-cell' : (c === '$' || c === 'Δ' || c === 'X' && curQ === 'Q25' && i === tape.length - 1 ? 'bound' : (c === 'B' ? 'blank' : ('XYABC*'.includes(c) ? 'marked' : '')));
+      return `<span class="cell ${cls}">${esc(c)}</span>`;
+    };
+    if (isSplit) {
+      const leftBound = hasL ? cellHtml(tape[0], 0) : '';
+      const h1Active = head >= hasL && head < midIdx;
+      const h2Active = head >= midIdx && head < hasL + curInput.length;
+      const h1 = tape.slice(hasL, midIdx).map((c, j) => cellHtml(c, hasL + j)).join('');
+      const h2 = tape.slice(midIdx, hasL + curInput.length).map((c, j) => cellHtml(c, midIdx + j)).join('');
+      const tail = tape.slice(hasL + curInput.length).map((c, j) => cellHtml(c, hasL + curInput.length + j)).join('');
+      wc.innerHTML = `${leftBound}<div class="half-wrap ${h1Active?'half-active':''}">${h1}</div><div class="word-divider"></div><div class="half-wrap ${h2Active?'half-active':''}">${h2}</div>${tail}`;
+    } else {
+      wc.innerHTML = tape.map((c, i) => cellHtml(c, i)).join('');
+    }
+    aux.style.display = 'block';
+    aux.innerHTML = st
+      ? `<div class="ltr mono" style="display:flex;justify-content:space-around;font-size:11.5px;">
+          <span>Read: <b style="color:var(--green-glow)">${esc(st.ch)}</b></span>
+          <span>Write: <b style="color:var(--amber)">${esc(st.wr)}</b></span>
+          <span>Move: <b style="color:var(--red)">${st.mv==='R'?'Right →':'← Left'}</b></span>
+        </div>`
+      : `<div style="text-align:center;color:var(--muted);font-size:11px;">حالة الرأس: جاهز عند ${m.start}</div>`;
+  } else if (m.kind === 'pda') {
+    const chars = curInput.split('');
+    const pivot = q.splitMode === 'pivot_c' ? chars.indexOf('c') : -1;
+    wl.textContent = q.splitMode === 'pivot_c'
+      ? 'شريط الإدخال (w | c | w′) — يتزامن كل رمز مع Push و Pop في المكدس'
+      : 'شريط الإدخال (Input Tape) — يتزامن كل رمز مع عمليات Push و Pop';
+
+    const cellsHtml = chars.map((c, i) => {
+      let cls = '';
+      if (st) {
+        if (!st.isEps && i === st.wordIdx) cls = 'active-cell';
+        else if (i < st.wordIdx) cls = 'done';
+      }
+      const div = pivot > 0 && i === pivot ? '<div class="word-divider" style="height:26px;"></div>' : '';
+      return `${div}<span class="cell ${cls}">${esc(c)}</span>`;
+    }).join('');
+    const epsCls = st && st.isEps ? 'active-cell' : 'bound';
+    wc.innerHTML = `${cellsHtml}<span class="cell ${epsCls}" title="نهاية الإدخال (ε)">ε</span>`;
+
+    renderInteractivePDAStack(aux, m, st, animate);
+  } else if (m.kind === 'moore' || m.kind === 'mealy') {
+    wl.textContent = 'الكلمة المدخلة (تضيء بالأخضر المتوهج عند قراءتها)';
+    wc.innerHTML = curInput.split('').map((c, i) => {
+      const cls = st && i === st.wordIdx ? 'active-cell' : (st && i < st.wordIdx ? 'done' : '');
+      return `<span class="cell ${cls}">${esc(c)}</span>`;
+    }).join('');
+    const outs = st && st.outSeq ? st.outSeq : [];
+    aux.style.display = 'block';
+    aux.innerHTML = `<div style="text-align:center;font-size:11px;color:var(--muted);margin-bottom:5px;">المخرجات المتراكمة (Output)</div>
+      <div class="out-strip">${outs.length ? outs.map((o, i) => `<span class="out-ch ${i===outs.length-1?'hit':''}">${esc(o)}</span>`).join('') : '<span style="color:var(--muted);">—</span>'}</div>`;
+  } else {
+    wl.textContent = 'الكلمة المدخلة (تضيء بالأخضر المتوهج عند قراءتها)';
+    wc.innerHTML = curInput.split('').map((c, i) => {
+      const cls = st && i === st.wordIdx ? 'active-cell' : (st && i < st.wordIdx ? 'done' : '');
+      return `<span class="cell ${cls}">${esc(c)}</span>`;
+    }).join('') || '<span class="cell blank">ε</span>';
+    aux.style.display = 'none';
+  }
+}
+
+function updateNodeHighlight(st, m) {
+  document.querySelectorAll('#stageSvg .node-group').forEach(g => g.classList.remove('src','active','accept-hit','reject-hit'));
+  if (!st) {
+    const s = document.getElementById('node-' + m.start);
+    if (s) s.classList.add('active');
+    return;
+  }
+  const froms = Array.isArray(st.from) ? st.from : [st.from];
+  const tos = Array.isArray(st.to) ? st.to : [st.to];
+  froms.forEach(f => { const el = document.getElementById('node-' + f); if (el) el.classList.add('src'); });
+  tos.forEach(t => {
+    const el = document.getElementById('node-' + t);
+    if (el) el.classList.add(stepIdx === steps.length - 1 && simResult.accepted && m.accept && m.accept.includes(t) ? 'accept-hit' : 'active');
+  });
+}
+
+function updateBanner() {
+  const b = document.getElementById('statusBanner');
+  if (!steps.length) {
+    b.className = 'status-banner reject';
+    b.textContent = simResult?.reason || 'لا توجد خطوات.';
+    return;
+  }
+  if (stepIdx < steps.length - 1) {
+    b.className = 'status-banner info';
+    b.textContent = `جاري التتبع: الخطوة ${stepIdx + 1} من ${steps.length} — المؤشر الأحمر يوضح موقع القراءة الحالي على السهم.`;
+  } else {
+    b.className = 'status-banner ' + (simResult.accepted ? 'accept' : 'reject');
+    b.textContent = (simResult.accepted ? '✓ مقبولة (ACCEPTED) — ' : '✗ مرفوضة (REJECTED) — ') + simResult.reason;
+  }
+}
+
+/* ---- Animated Red Tracer Moving Along Exact SVG Arrow Path ---- */
+function animateTracerOnStep(st, m, durMs, onDone) {
+  const layer = document.getElementById('tracerLayer');
+  if (!layer) { if (onDone) onDone(); return; }
+  layer.innerHTML = '';
+  document.querySelectorAll('#stageSvg .edge-path').forEach(p => p.classList.remove('active-edge'));
+  document.querySelectorAll('#stageSvg .edge-lbl-bg').forEach(r => r.classList.remove('active-bg'));
+  document.querySelectorAll('#stageSvg .edge-lbl-txt').forEach(t => t.classList.remove('hit-rule'));
+
+  const pairs = st.fired ? st.fired.map(([u, v]) => `${u}->${v}`) : [`${st.from}->${st.to}`];
+  const targets = [];
+  pairs.forEach(k => {
+    drawnEdges.add(k);
+    const p = document.querySelector(`#stageSvg .edge-path[data-key="${CSS.escape(k)}"]`);
+    if (p) {
+      p.classList.add('active-edge', 'drawn');
+      p.style.opacity = '1';
+      const ei = p.id.replace('edge-', '');
+      const lg = document.getElementById('lbl-' + ei);
+      if (lg) {
+        lg.style.opacity = '1';
+        lg.querySelector('.edge-lbl-bg')?.classList.add('active-bg');
+        lg.querySelectorAll('.edge-lbl-txt').forEach(t => {
+          const txt = t.getAttribute('data-lbl') || '';
+          if (st.ruleKey && txt.startsWith(st.ruleKey.split('/')[0])) t.classList.add('hit-rule');
+          else if (!st.ruleKey && txt.includes(st.ch)) t.classList.add('hit-rule');
+        });
+      }
+      targets.push(p);
+    }
+  });
+  applyEdgeVisibility();
+
+  if (!targets.length || durMs <= 0) { if (onDone) onDone(); return; }
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const tracers = targets.map(p => {
+    const d = p.getAttribute('d');
+    const len = p.getTotalLength();
+    const glow = document.createElementNS(svgNS, 'path');
+    glow.setAttribute('d', d);
+    glow.setAttribute('fill', 'none');
+    glow.setAttribute('stroke', 'rgba(255,59,92,0.45)');
+    glow.setAttribute('stroke-width', '9');
+    glow.setAttribute('stroke-linecap', 'round');
+    glow.setAttribute('filter', 'url(#redGlow)');
+    glow.style.strokeDasharray = len;
+    glow.style.strokeDashoffset = len;
+
+    const core = document.createElementNS(svgNS, 'path');
+    core.setAttribute('d', d);
+    core.setAttribute('fill', 'none');
+    core.setAttribute('stroke', '#ff3b5c');
+    core.setAttribute('stroke-width', '3.8');
+    core.setAttribute('stroke-linecap', 'round');
+    core.style.strokeDasharray = len;
+    core.style.strokeDashoffset = len;
+
+    const dot = document.createElementNS(svgNS, 'circle');
+    dot.setAttribute('r', '7');
+    dot.setAttribute('fill', '#ff3b5c');
+    dot.setAttribute('stroke', '#ffffff');
+    dot.setAttribute('stroke-width', '2');
+    dot.setAttribute('filter', 'url(#redGlow)');
+
+    layer.appendChild(glow); layer.appendChild(core); layer.appendChild(dot);
+    return { p, len, glow, core, dot };
+  });
+
+  if (animRaf) cancelAnimationFrame(animRaf);
+  const start = performance.now();
+  const dur = Math.max(150, durMs * 0.78);
+  const tick = now => {
+    const t = Math.min(1, (now - start) / dur);
+    const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    for (const tr of tracers) {
+      const dist = e * tr.len;
+      tr.glow.style.strokeDashoffset = tr.len - dist;
+      tr.core.style.strokeDashoffset = tr.len - dist;
+      const pt = tr.p.getPointAtLength(dist);
+      tr.dot.setAttribute('cx', pt.x);
+      tr.dot.setAttribute('cy', pt.y);
+    }
+    if (t < 1) animRaf = requestAnimationFrame(tick);
+    else { animRaf = null; if (onDone) onDone(); }
+  };
+  animRaf = requestAnimationFrame(tick);
+}
+
+function showStep(i, animate, onDone) {
+  const q = Q[curQ];
+  const m = getActiveView(q);
+  stepIdx = i;
+  const st = i >= 0 ? steps[i] : null;
+
+  if (i >= 0) {
+    for (let j = 0; j < i; j++) {
+      const s = steps[j];
+      if (s.fired) s.fired.forEach(([u, v]) => drawnEdges.add(`${u}->${v}`));
+      else drawnEdges.add(`${s.from}->${s.to}`);
+    }
+  }
+  document.getElementById('stepCounter').textContent = `${i + 1} / ${steps.length}`;
+  renderWordBox(q, m, st, animate);
+  updateNodeHighlight(st, m);
+  updateBanner();
+
+  const pill = document.getElementById('livePill');
+  if (st) {
+    pill.className = 'live-pill' + (i === steps.length - 1 && simResult.accepted ? ' ok' : '');
+    pill.textContent = st.lbl;
+  } else {
+    pill.className = 'live-pill idle';
+    pill.textContent = 'اضغط "تشغيل تلقائي" أو "التالي"';
+  }
+
+  document.querySelectorAll('#stepsList .step-row').forEach(el => {
+    const si = +el.getAttribute('data-si');
+    el.classList.toggle('current-step', si === i);
+    el.classList.toggle('done-step', si < i);
+    if (si === i) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+
+  document.querySelectorAll('#trTable tbody tr').forEach((tr, ri) => {
+    if (!st) { tr.classList.remove('active-row'); return; }
+    if (m.kind === 'pda') tr.classList.toggle('active-row', ri === st.rowIdx);
+    else if (st.tableState) {
+      const firstCell = tr.cells[0]?.textContent || '';
+      tr.classList.toggle('active-row', firstCell.replace(/[→*\s]/g, '').startsWith(String(st.tableState)));
+    }
+  });
+
+  if (st) animateTracerOnStep(st, m, animate ? speedMs : 0, onDone);
+  else {
+    const layer = document.getElementById('tracerLayer');
+    if (layer) layer.innerHTML = '';
+    applyEdgeVisibility();
+    if (onDone) onDone();
+  }
+}
+
+function stepBy(d) {
+  stopAll(); updatePlayBtn(false);
+  if (!steps.length) return;
+  const nxt = Math.max(-1, Math.min(steps.length - 1, stepIdx + d));
+  if (d < 0) drawnEdges = new Set();
+  showStep(nxt, d > 0);
+}
+function jumpToStep(i) {
+  stopAll(); updatePlayBtn(false);
+  drawnEdges = new Set();
+  showStep(i, true);
+}
+function resetSim() {
+  stopAll(); updatePlayBtn(false);
+  drawnEdges = new Set();
+  showStep(-1, false);
+}
+function togglePlay() {
+  if (playing) { stopAll(); updatePlayBtn(false); return; }
+  if (!steps.length) return;
+  if (stepIdx >= steps.length - 1) { drawnEdges = new Set(); stepIdx = -1; }
+  playing = true; updatePlayBtn(true);
+  const runNext = () => {
+    if (!playing) return;
+    if (stepIdx + 1 >= steps.length) { playing = false; updatePlayBtn(false); return; }
+    showStep(stepIdx + 1, true, () => {
+      if (!playing) return;
+      playTimer = setTimeout(runNext, Math.max(80, speedMs * 0.25));
+    });
+  };
+  runNext();
+}
+
+// Start at Home (Q1-Q30 grid with Q27 & PDA quick buttons)
+goHome();
+</script>
+</body>
+</html>
